@@ -1,0 +1,13 @@
+{
+  "name": "peiraloop",
+  "owner": { "name": "Kiyeon Jeon", "url": "https://github.com/kiyeonjeon21" },
+  "description": "The peiraloop plugin for Claude Code.",
+  "plugins": [
+    {
+      "name": "peiraloop",
+      "source": "./plugin",
+      "description": "Evidence-driven experiment loop with a protected evaluator and statistical acceptance.",
+      "category": "development"
+    }
+  ]
+}

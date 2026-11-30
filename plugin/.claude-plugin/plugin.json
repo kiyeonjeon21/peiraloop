@@ -1,0 +1,13 @@
+{
+  "name": "peiraloop",
+  "version": "0.1.0",
+  "description": "Evidence-driven experiment loop for Claude Code: an agent proposes one change per trial, a protected evaluator measures it against the current best in interleaved runs, and deterministic code accepts, rejects or marks it inconclusive.",
+  "author": {
+    "name": "Kiyeon Jeon",
+    "url": "https://github.com/kiyeonjeon21"
+  },
+  "homepage": "https://github.com/kiyeonjeon21/peiraloop",
+  "repository": "https://github.com/kiyeonjeon21/peiraloop",
+  "license": "MIT",
+  "keywords": ["experimentation", "optimization", "benchmarking", "evaluation", "autoresearch", "statistics"]
+}

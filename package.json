@@ -1,0 +1,16 @@
+{
+  "name": "peiraloop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Development scripts for the peiraloop Claude Code plugin. The plugin has no runtime dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test 'tests/*.test.mjs'",
+    "check": "for f in plugin/core/*.mjs plugin/core/adapters/*.mjs; do node --check $f || exit 1; done && node --test 'tests/*.test.mjs' && claude plugin validate --strict plugin && claude plugin validate .claude-plugin/marketplace.json",
+    "test:live": "node --test 'tests/live/*.live.mjs'"
+  }
+}

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Resolve symlinks so the script finds the core next to it.
+here=$(cd "$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")" && pwd)
+exec node "$here/../core/cli.mjs" "$@"
