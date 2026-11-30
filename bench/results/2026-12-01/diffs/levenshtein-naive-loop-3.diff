@@ -1,0 +1,133 @@
+diff --git a/src/distance.js b/src/distance.js
+index 21f8dae..fc221e3 100644
+--- a/src/distance.js
++++ b/src/distance.js
+@@ -1,19 +1,116 @@
+ // Levenshtein edit distance between two strings, counted in UTF-16 code units:
+ // the minimum number of single-unit insertions, deletions and substitutions.
++const IDX = new Int32Array(65536)
++const PEQ = new Int32Array(65536)
++
++const IDS = new Int32Array(65536)
++let SCR = new Int32Array(1024)
++let PVS = new Int32Array(8)
++let MVS = new Int32Array(8)
++
+ export function distance(a, b) {
+   if (a === b) return 0
+-  let prev = new Array(b.length + 1)
+-  let cur = new Array(b.length + 1)
+-  for (let j = 0; j <= b.length; j++) prev[j] = j
+-  for (let i = 1; i <= a.length; i++) {
+-    cur[0] = i
+-    for (let j = 1; j <= b.length; j++) {
+-      const cost = a[i - 1] === b[j - 1] ? 0 : 1
+-      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
++  let s = 0
++  let al = a.length
++  let bl = b.length
++  while (s < al && s < bl && a.charCodeAt(s) === b.charCodeAt(s)) s++
++  while (al > s && bl > s && a.charCodeAt(al - 1) === b.charCodeAt(bl - 1)) { al--; bl-- }
++  al -= s
++  bl -= s
++  if (al === 0) return bl
++  if (bl === 0) return al
++  if (al < bl) { const t = a; a = b; b = t; const n = al; al = bl; bl = n }
++  // now b is the shorter (columns)
++  if (bl <= 32) {
++    for (let j = 0; j < bl; j++) PEQ[b.charCodeAt(s + j)] |= 1 << j
++    let Pv = -1
++    let Mv = 0
++    let score = bl
++    const last = 1 << (bl - 1)
++    for (let i = 0; i < al; i++) {
++      const Eq = PEQ[a.charCodeAt(s + i)]
++      const Xv = Eq | Mv
++      const Xh = (((Eq & Pv) + Pv) ^ Pv) | Eq
++      let Ph = Mv | ~(Xh | Pv)
++      let Mh = Pv & Xh
++      if (Ph & last) score++
++      else if (Mh & last) score--
++      Ph = (Ph << 1) | 1
++      Mh = Mh << 1
++      Pv = Mh | ~(Xv | Ph)
++      Mv = Ph & Xv
+     }
+-    const t = prev
+-    prev = cur
+-    cur = t
++    for (let j = 0; j < bl; j++) PEQ[b.charCodeAt(s + j)] = 0
++    return score
+   }
+-  return prev[b.length]
++  {
++    const k = (bl + 31) >>> 5
++    const ids = IDS
++    let nid = 0
++    if (SCR.length < bl * k + k) SCR = new Int32Array(bl * k + k)
++    const peq = SCR
++    for (let z = 0; z < k; z++) peq[z] = 0
++    for (let j = 0; j < bl; j++) {
++      const c = b.charCodeAt(s + j)
++      let id = IDX[c]
++      if (id === 0) { id = ++nid; IDX[c] = id; ids[nid - 1] = c; const o = id * k; for (let z = 0; z < k; z++) peq[o + z] = 0 }
++      peq[id * k + (j >>> 5)] |= 1 << (j & 31)
++    }
++    if (PVS.length < k) { PVS = new Int32Array(k); MVS = new Int32Array(k) }
++    const Pv = PVS
++    const Mv = MVS
++    for (let z = 0; z < k; z++) { Pv[z] = -1; Mv[z] = 0 }
++    const lastBit = 1 << ((bl - 1) & 31)
++    let score = bl
++    const kl = k - 1
++    for (let i = 0; i < al; i++) {
++      const id = IDX[a.charCodeAt(s + i)]
++      const base = id * k
++      let hin = 1
++      for (let w = 0; w < k; w++) {
++        const pv = Pv[w]
++        const mv = Mv[w]
++        let Eq = peq[base + w]
++        const Xv = Eq | mv
++        if (hin < 0) Eq |= 1
++        const Xh = (((Eq & pv) + pv) ^ pv) | Eq
++        let Ph = mv | ~(Xh | pv)
++        let Mh = pv & Xh
++        const hb = w === kl ? lastBit : -2147483648
++        let hout = 0
++        if (Ph & hb) hout = 1
++        else if (Mh & hb) hout = -1
++        Ph <<= 1
++        Mh <<= 1
++        if (hin < 0) Mh |= 1
++        else if (hin > 0) Ph |= 1
++        Pv[w] = Mh | ~(Xv | Ph)
++        Mv[w] = Ph & Xv
++        hin = hout
++      }
++      score += hin
++    }
++    for (let q = 0; q < nid; q++) IDX[ids[q]] = 0
++    return score
++  }
++  const bc = new Uint16Array(bl)
++  for (let j = 0; j < bl; j++) bc[j] = b.charCodeAt(s + j)
++  const row = new Int32Array(bl + 1)
++  for (let j = 0; j <= bl; j++) row[j] = j
++  for (let i = 1; i <= al; i++) {
++    const ac = a.charCodeAt(s + i - 1)
++    let diag = row[0]
++    let left = i
++    row[0] = i
++    for (let j = 1; j <= bl; j++) {
++      const up = row[j]
++      let v = diag + (ac === bc[j - 1] ? 0 : 1)
++      if (up + 1 < v) v = up + 1
++      if (left + 1 < v) v = left + 1
++      row[j] = v
++      left = v
++      diag = up
++    }
++  }
++  return row[bl]
+ }

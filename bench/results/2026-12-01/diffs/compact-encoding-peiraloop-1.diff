@@ -1,0 +1,118 @@
+diff --git a/src/codec.js b/src/codec.js
+index d12ca3e..c550d92 100644
+--- a/src/codec.js
++++ b/src/codec.js
+@@ -1,10 +1,111 @@
+ // Encode sensor readings to bytes and back. decode(encode(records)) must equal records exactly.
+ // A record is { ts: integer milliseconds, sensor: string, temp: number with at most 2 decimals, ok: boolean }.
++// Format: byte 0 = 1 (binary columnar-ish) or 0 (JSON fallback for anything out of spec).
++
++import zlib from 'node:zlib'
++
++const LIM = 2 ** 51
++
++function pushVar(out, n) {
++  while (n >= 128) { out.push((n % 128) | 128); n = Math.floor(n / 128) }
++  out.push(n)
++}
++const zz = (d) => (d >= 0 ? d * 2 : -d * 2 - 1)
++const K = 64
++const unzz = (z) => (z % 2 === 0 ? z / 2 : -(z + 1) / 2)
++
++function pred(h) {
++  const n = h.length
++  if (n < 3) return n ? h[n - 1] : 0
++  let sx = 0, sy = 0, sxy = 0, sxx = 0
++  for (let x = 0; x < n; x++) { const y = h[x]; sx += x; sy += y; sxy += x * y; sxx += x * x }
++  const b = (n * sxy - sx * sy) / (n * sxx - sx * sx)
++  return Math.round((sy - b * sx) / n + b * n)
++}
++
++function pack(records) {
++  const names = new Map()
++  const out = [1]
++  const bt = [], dts = [], bs = [], bo = [], bc = []
++  let pts = 0, ptemp = 0
++  const hist = []
++  let hsum = 0
++  for (const r of records) {
++    const k = Object.keys(r)
++    if (k.length !== 4 || k[0] !== 'ts' || k[1] !== 'sensor' || k[2] !== 'temp' || k[3] !== 'ok') return null
++    const { ts, sensor, temp, ok } = r
++    if (!Number.isSafeInteger(ts) || Math.abs(ts - pts) >= LIM) return null
++    if (typeof sensor !== 'string' || typeof ok !== 'boolean' || typeof temp !== 'number') return null
++    const c = Math.round(temp * 100)
++    if (!Number.isSafeInteger(c) || Math.abs(c - ptemp) >= LIM || c / 100 !== temp || Object.is(temp, -0)) return null
++    let idx = names.get(sensor)
++    if (idx === undefined) { idx = names.size; names.set(sensor, idx) }
++    dts.push(ts - pts)
++    pushVar(bs, idx)
++    bo.push(ok ? 1 : 0)
++    pushVar(bc, zz(c - pred(hist)))
++    hist.push(c); hsum += c
++    if (hist.length > K) hsum -= hist.shift()
++    pts = ts; ptemp = c
++  }
++  let mn = 0
++  if (dts.length) { mn = dts[0]; for (const d of dts) if (d < mn) mn = d }
++  for (const d of dts) pushVar(bt, d - mn)
++  pushVar(out, records.length)
++  pushVar(out, zz(mn))
++  pushVar(out, names.size)
++  for (const n of names.keys()) {
++    const b = Buffer.from(n, 'utf8')
++    pushVar(out, b.length)
++    for (const x of b) out.push(x)
++  }
++  return Buffer.concat([Buffer.from(out), Buffer.from(bt), Buffer.from(bs), Buffer.from(bo), Buffer.from(bc)])
++}
+ 
+ export function encode(records) {
+-  return Buffer.from(JSON.stringify(records), 'utf8')
++  const p = Array.isArray(records) ? pack(records) : null
++  if (p) {
++    const z = zlib.brotliCompressSync(p.subarray(1), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_LGWIN]: 24, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: p.length } })
++    if (z.length + 1 < p.length) return Buffer.concat([Buffer.from([2]), z])
++    return p
++  }
++  return Buffer.concat([Buffer.from([0]), Buffer.from(JSON.stringify(records), 'utf8')])
+ }
+ 
+ export function decode(buf) {
+-  return JSON.parse(Buffer.from(buf).toString('utf8'))
++  buf = Buffer.from(buf)
++  if (buf[0] === 2) buf = Buffer.concat([Buffer.from([1]), zlib.brotliDecompressSync(buf.subarray(1))])
++  if (buf[0] === 0) return JSON.parse(buf.subarray(1).toString('utf8'))
++  let p = 1
++  const rd = () => {
++    let n = 0, m = 1, b
++    do { b = buf[p++]; n += (b & 127) * m; m *= 128 } while (b & 128)
++    return n
++  }
++  const count = rd()
++  const mn = unzz(rd())
++  const nn = rd()
++  const names = []
++  for (let i = 0; i < nn; i++) {
++    const l = rd()
++    names.push(buf.toString('utf8', p, p + l))
++    p += l
++  }
++  const out = new Array(count)
++  const T = new Array(count), S = new Array(count)
++  for (let i = 0; i < count; i++) T[i] = rd() + mn
++  for (let i = 0; i < count; i++) S[i] = rd()
++  const O = p
++  p += count
++  let ts = 0, c = 0
++  const hist = []
++  let hsum = 0
++  for (let i = 0; i < count; i++) {
++    ts += T[i]
++    c = pred(hist) + unzz(rd())
++    hist.push(c); hsum += c
++    if (hist.length > K) hsum -= hist.shift()
++    out[i] = { ts, sensor: names[S[i]], temp: c / 100, ok: buf[O + i] === 1 }
++  }
++  return out
+ }

@@ -1,0 +1,12 @@
+{
+  "specVersion": 1,
+  "name": "levenshtein",
+  "description": "Make distance() faster without changing its results.",
+  "objective": { "metric": "ms", "direction": "minimize", "minEffect": { "relative": 0.05 } },
+  "evaluator": { "command": "node bench/bench.js", "kind": "noisy", "timeoutSec": 60, "warmup": 1 },
+  "guards": [{ "name": "tests", "command": "node --test 'test/*.test.js'" }],
+  "constraints": [{ "metric": "correct", "op": "==", "value": 1 }],
+  "scope": ["src/**"],
+  "protected": ["bench/**", "test/**", "package.json"],
+  "agent": { "adapter": "claude", "model": "sonnet" }
+}

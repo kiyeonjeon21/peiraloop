@@ -1,0 +1,86 @@
+diff --git a/src/codec.js b/src/codec.js
+index d12ca3e..26ea64a 100644
+--- a/src/codec.js
++++ b/src/codec.js
+@@ -1,10 +1,77 @@
+-// Encode sensor readings to bytes and back. decode(encode(records)) must equal records exactly.
+-// A record is { ts: integer milliseconds, sensor: string, temp: number with at most 2 decimals, ok: boolean }.
++// Columnar varint encoding + brotli. decode(encode(records)) equals records.
++import zlib from 'node:zlib'
++
++function put(out, n) {
++  while (n >= 128) { out.push((n % 128) | 128); n = Math.floor(n / 128) }
++  out.push(n)
++}
++const zz = n => (n >= 0 ? n * 2 : -n * 2 - 1)
++const unzz = n => (n % 2 ? -(n + 1) / 2 : n / 2)
++
++const W = 7
++function pred(h) {
++  const k = Math.min(W, h.length)
++  if (!k) return 0
++  let t = 0
++  for (let i = h.length - k; i < h.length; i++) t += h[i]
++  return Math.round(t / k)
++}
+ 
+ export function encode(records) {
+-  return Buffer.from(JSON.stringify(records), 'utf8')
++  const out = []
++  const names = [...new Set(records.map(r => r.sensor))]
++  const idx = new Map(names.map((s, i) => [s, i]))
++  put(out, records.length)
++  put(out, names.length)
++  for (const s of names) {
++    const b = Buffer.from(s, 'utf8')
++    put(out, b.length)
++    for (const x of b) out.push(x)
++  }
++  let base = Infinity
++  for (let i = 1; i < records.length; i++) base = Math.min(base, records[i].ts - records[i - 1].ts)
++  if (!isFinite(base)) base = 0
++  put(out, zz(base))
++  let p = 0
++  records.forEach((r, i) => { put(out, zz(i ? r.ts - p - base : r.ts)); p = r.ts })
++  for (const r of records) put(out, idx.get(r.sensor))
++  const h = []
++  for (const r of records) { const c = Math.round(r.temp * 100); put(out, zz(c - pred(h))); h.push(c) }
++  for (let i = 0; i < records.length; i += 8) {
++    let m = 0
++    for (let j = 0; j < 8 && i + j < records.length; j++) if (records[i + j].ok) m |= 1 << j
++    out.push(m)
++  }
++  return zlib.brotliCompressSync(Buffer.from(out), {
++    params: {
++      [zlib.constants.BROTLI_PARAM_QUALITY]: 11,
++      [zlib.constants.BROTLI_PARAM_LGWIN]: 24,
++      [zlib.constants.BROTLI_PARAM_SIZE_HINT]: out.length,
++    },
++  })
+ }
+ 
+ export function decode(buf) {
+-  return JSON.parse(Buffer.from(buf).toString('utf8'))
++  const d = zlib.brotliDecompressSync(Buffer.from(buf))
++  let o = 0
++  const get = () => {
++    let n = 0, m = 1, b
++    do { b = d[o++]; n += (b & 127) * m; m *= 128 } while (b & 128)
++    return n
++  }
++  const n = get()
++  const names = []
++  for (let k = get(); k > 0; k--) {
++    const l = get()
++    names.push(d.toString('utf8', o, o + l)); o += l
++  }
++  const recs = Array.from({ length: n }, () => ({}))
++  const base = unzz(get())
++  let p = 0
++  recs.forEach((r, i) => { p += unzz(get()) + (i ? base : 0); r.ts = p })
++  for (const r of recs) r.sensor = names[get()]
++  const h = []
++  for (const r of recs) { const c = pred(h) + unzz(get()); h.push(c); r.temp = c / 100 }
++  for (let i = 0; i < n; i++) recs[i].ok = !!(d[o + (i >> 3)] >> (i & 7) & 1)
++  return recs.map(r => ({ ts: r.ts, sensor: r.sensor, temp: r.temp, ok: r.ok }))
+ }

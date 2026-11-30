@@ -1,0 +1,259 @@
+diff --git a/src/codec.js b/src/codec.js
+index d12ca3e..a680ae1 100644
+--- a/src/codec.js
++++ b/src/codec.js
+@@ -1,10 +1,252 @@
+ // Encode sensor readings to bytes and back. decode(encode(records)) must equal records exactly.
+ // A record is { ts: integer milliseconds, sensor: string, temp: number with at most 2 decimals, ok: boolean }.
++// Binary format (mode 1): columnar-ish stream of varints with delta coding. Mode 0: JSON fallback.
++
++function pushVar(out, n) {
++  while (n >= 128) { out.push((n % 128) | 128); n = Math.floor(n / 128) }
++  out.push(n)
++}
++const zz = n => (n < 0 ? -2 * n - 1 : 2 * n)
++const unzz = n => (n % 2 ? -(n + 1) / 2 : n / 2)
++
++function fits(records) {
++  for (const r of records) {
++    if (!r || typeof r !== 'object' || Object.keys(r).join() !== 'ts,sensor,temp,ok') return false
++    if (!Number.isSafeInteger(r.ts) || typeof r.sensor !== 'string' || typeof r.ok !== 'boolean') return false
++    if (typeof r.temp !== 'number') return false
++    const c = Math.round(r.temp * 100)
++    if (!Number.isSafeInteger(c) || Math.abs(c) > 2 ** 50 || !Object.is(c / 100, r.temp)) return false
++    if (Math.abs(r.ts) > 2 ** 50) return false
++  }
++  return true
++}
++
++function packInto(out, vals, Rn) {
++  if (!vals.length) return
++  const R = BigInt(Rn)
++  let acc = 0n
++  for (let i = vals.length - 1; i >= 0; i--) acc = acc * R + BigInt(vals[i])
++  let hex = acc.toString(16)
++  if (hex.length % 2) hex = '0' + hex
++  const nb = packLen(vals.length, Rn)
++  const bytes = Buffer.from(hex.padStart(nb * 2, '0'), 'hex')
++  for (let i = bytes.length - 1; i >= 0; i--) out.push(bytes[i])
++}
++function packLen(n, Rn) {
++  const R = BigInt(Rn)
++  let max = R ** BigInt(n) - 1n
++  return max === 0n ? 0 : Math.ceil(max.toString(2).length / 8)
++}
++
++const TOT = 1 << 15
++const MAXSYM = 1 << 13
++const WIN = 8
++function predict(arr, i) {
++  const w = Math.min(i, WIN)
++  let sum = 0
++  for (let j = i - w; j < i; j++) sum += arr[j]
++  return Math.floor(sum / w)
++}
++function predResiduals(cents) {
++  const res = []
++  for (let i = 1; i < cents.length; i++) res.push(cents[i] - predict(cents, i))
++  return res
++}
++// cumulative frequency table (length n+1) from a discretized logistic with scale s/4 cents
++function buildFreq(rmin, rmax, s) {
++  const n = rmax - rmin + 1
++  const sc = s / 4
++  const F = x => 1 / (1 + Math.exp(-x / sc))
++  const w = new Array(n)
++  let W = 0
++  for (let k = 0; k < n; k++) { const r = rmin + k; w[k] = Math.max(F(r + 0.5) - F(r - 0.5), 0); W += w[k] }
++  const f = new Array(n)
++  let tot = 0, mode = 0
++  for (let k = 0; k < n; k++) {
++    f[k] = 1 + (W > 0 ? Math.floor((TOT - n) * w[k] / W) : 0)
++    tot += f[k]
++    if (f[k] > f[mode]) mode = k
++  }
++  f[mode] += TOT - tot
++  const cum = new Array(n + 1)
++  cum[0] = 0
++  for (let k = 0; k < n; k++) cum[k + 1] = cum[k] + f[k]
++  return cum
++}
++function rangeEncode(syms, cum) {
++  const out = []
++  let low = 0, range = 0xFFFFFFFF, cache = 0, cacheSize = 1, first = true
++  const emit = b => { if (first) first = false; else out.push(b) }
++  const shiftLow = () => {
++    if (low < 0xFF000000 || low >= 4294967296) {
++      const carry = low >= 4294967296 ? 1 : 0
++      emit((cache + carry) & 255)
++      for (; cacheSize > 1; cacheSize--) emit((255 + carry) & 255)
++      cacheSize = 0
++      cache = Math.floor(low / 16777216) & 255
++    }
++    cacheSize++
++    low = (low % 16777216) * 256
++  }
++  for (const s of syms) {
++    const r = Math.floor(range / TOT)
++    low += r * cum[s]
++    range = r * (cum[s + 1] - cum[s])
++    while (range < 16777216) { range *= 256; shiftLow() }
++  }
++  for (let i = 0; i < 5; i++) shiftLow()
++  while (out.length && out[out.length - 1] === 0) out.pop()
++  return out
++}
++function rangeDecode(buf, p, cnt, cum) {
++  const res = []
++  let pos = p
++  const nextByte = () => (pos < buf.length ? buf[pos++] : 0)
++  let code = 0, range = 0xFFFFFFFF
++  for (let i = 0; i < 4; i++) code = code * 256 + nextByte()
++  const n = cum.length - 1
++  for (let c = 0; c < cnt; c++) {
++    const r = Math.floor(range / TOT)
++    const v = Math.min(Math.floor(code / r), TOT - 1)
++    let lo = 0, hi = n - 1
++    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (cum[m] <= v) lo = m; else hi = m - 1 }
++    res.push(lo)
++    code -= r * cum[lo]
++    range = r * (cum[lo + 1] - cum[lo])
++    while (range < 16777216) { range *= 256; code = code * 256 + nextByte() }
++  }
++  return res
++}
+ 
+ export function encode(records) {
+-  return Buffer.from(JSON.stringify(records), 'utf8')
++  if (!Array.isArray(records) || !fits(records)) return Buffer.concat([Buffer.from([0]), Buffer.from(JSON.stringify(records), 'utf8')])
++  const out = [1]
++  const table = new Map()
++  const names = []
++  for (const r of records) if (!table.has(r.sensor)) { table.set(r.sensor, names.length); names.push(r.sensor) }
++  pushVar(out, names.length)
++  for (const s of names) {
++    const b = Buffer.from(s, 'utf8')
++    pushVar(out, b.length)
++    for (const x of b) out.push(x)
++  }
++  pushVar(out, records.length)
++  let pts = 0, pt = 0, minD = Infinity, maxD = -Infinity
++  for (let i = 1; i < records.length; i++) { const d = records[i].ts - records[i - 1].ts; minD = Math.min(minD, d); maxD = Math.max(maxD, d) }
++  if (records.length < 2) { minD = 0; maxD = 0 }
++  pushVar(out, zz(minD))
++  pushVar(out, maxD - minD)
++  pushVar(out, zz(records.length ? records[0].ts : 0))
++  const K = names.length
++  const idx = records.map(r => table.get(r.sensor))
++  const stride = records.length > 1 ? ((idx[1] - idx[0]) % K + K) % K : 0
++  pushVar(out, stride)
++  const exc = []
++  let pi = 0, last = -1
++  records.forEach((r, i) => {
++    const res = i === 0 ? idx[0] : ((idx[i] - pi - stride) % K + K) % K
++    if (res !== 0 || !r.ok) { exc.push([i - last - 1, res * 2 + (r.ok ? 1 : 0)]); last = i }
++    pi = idx[i]
++  })
++  pushVar(out, exc.length)
++  for (const [g, v] of exc) { pushVar(out, g); pushVar(out, v) }
++  packInto(out, records.slice(1).map((r, i) => r.ts - records[i].ts - minD), maxD - minD + 1)
++  const cents = records.map(r => Math.round(r.temp * 100))
++  pushVar(out, zz(cents.length ? cents[0] : 0))
++  const res = predResiduals(cents)
++  const rmin = res.length ? Math.min(...res) : 0
++  const rmax = res.length ? Math.max(...res) : 0
++  if (rmax - rmin + 1 <= MAXSYM) {
++    pushVar(out, 1)
++    let best = 1, bc = Infinity
++    for (let s = 1; s <= 800; s++) {
++      const f = buildFreq(rmin, rmax, s)
++      let c = 0
++      for (const r of res) c -= Math.log2(f[r - rmin + 1] - f[r - rmin])
++      if (c < bc) { bc = c; best = s }
++    }
++    pushVar(out, zz(rmin))
++    pushVar(out, rmax - rmin)
++    pushVar(out, best)
++    const cum = buildFreq(rmin, rmax, best)
++    for (const b of rangeEncode(res.map(r => r - rmin), cum)) out.push(b)
++  } else {
++    pushVar(out, 0)
++    const td = cents.slice(1).map((c, i) => c - cents[i])
++    const tmin = td.length ? Math.min(...td) : 0
++    const tmax = td.length ? Math.max(...td) : 0
++    pushVar(out, zz(tmin))
++    pushVar(out, tmax - tmin)
++    packInto(out, td.map(d => d - tmin), tmax - tmin + 1)
++  }
++  return Buffer.from(out)
+ }
+ 
+ export function decode(buf) {
+-  return JSON.parse(Buffer.from(buf).toString('utf8'))
++  buf = Buffer.from(buf)
++  if (buf[0] === 0) return JSON.parse(buf.subarray(1).toString('utf8'))
++  let p = 1
++  const rd = () => {
++    let n = 0, m = 1, b
++    do { b = buf[p++]; n += (b & 127) * m; m *= 128 } while (b & 128)
++    return n
++  }
++  function unpackFrom(cnt, R) {
++    const res = []
++    if (!cnt) return res
++    const nb = packLen(cnt, R)
++    let hex = ''
++    for (let i = nb - 1; i >= 0; i--) hex += buf[p + i].toString(16).padStart(2, '0')
++    p += nb
++    let acc = BigInt('0x' + (hex || '0'))
++    for (let i = 0; i < cnt; i++) { res.push(Number(acc % R)); acc /= R }
++    return res
++  }
++  const names = []
++  for (let i = rd(); i > 0; i--) {
++    const l = rd()
++    names.push(buf.subarray(p, p + l).toString('utf8')); p += l
++  }
++  const n = rd()
++  const out = []
++  let ts = 0, t = 0
++  const minD = unzz(rd())
++  const R = BigInt(rd() + 1)
++  const first = unzz(rd())
++  const K = names.length
++  const stride = rd()
++  const ne = rd()
++  const si = new Array(n), ok = new Array(n).fill(true)
++  const resv = new Map()
++  let pos = -1
++  for (let e = 0; e < ne; e++) { pos += rd() + 1; resv.set(pos, rd()) }
++  let pi = 0
++  for (let i = 0; i < n; i++) {
++    const v = resv.get(i)
++    const res = v === undefined ? 0 : Math.floor(v / 2)
++    if (v !== undefined && v % 2 === 0) ok[i] = false
++    pi = i === 0 ? res : (pi + stride + res) % K
++    si[i] = pi
++  }
++  const tsd = unpackFrom(Math.max(n - 1, 0), R)
++  const first_t = unzz(rd())
++  const cents = [first_t]
++  if (rd() === 1) {
++    const rmin = unzz(rd())
++    const rmax = rmin + rd()
++    const cum = buildFreq(rmin, rmax, rd())
++    const syms = rangeDecode(buf, p, Math.max(n - 1, 0), cum)
++    for (let i = 1; i < n; i++) cents.push(predict(cents, i) + syms[i - 1] + rmin)
++  } else {
++    const tmin = unzz(rd())
++    const Rt = BigInt(rd() + 1)
++    const td = unpackFrom(Math.max(n - 1, 0), Rt)
++    for (let i = 1; i < n; i++) cents.push(cents[i - 1] + td[i - 1] + tmin)
++  }
++  for (let i = 0; i < n; i++) {
++    if (i === 0) ts = first
++    else ts += tsd[i - 1] + minD
++    out.push({ ts, sensor: names[si[i]], temp: cents[i] / 100, ok: ok[i] })
++  }
++  return out
+ }

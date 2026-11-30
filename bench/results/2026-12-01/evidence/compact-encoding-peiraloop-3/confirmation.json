@@ -1,0 +1,67 @@
+{
+  "status": "confirmed",
+  "trialId": "t6",
+  "commit": "01d7daaffa822b788ac53f683d966365b5223901",
+  "summary": {
+    "n": 1,
+    "estimate": 3.659042260451331,
+    "ci": [
+      3.659042260451331,
+      3.659042260451331
+    ],
+    "effect": 37.824141643737285,
+    "effectCi": [
+      37.824141643737285,
+      37.824141643737285
+    ],
+    "incumbent": 324531,
+    "candidate": 8359
+  },
+  "constraints": [
+    {
+      "metric": "correct",
+      "op": "==",
+      "value": 1,
+      "observed": 1,
+      "ok": true
+    }
+  ],
+  "improvedAtAll": true,
+  "blocks": [
+    {
+      "i": 0,
+      "order": [
+        "a",
+        "b",
+        "b"
+      ],
+      "a": {
+        "ok": true,
+        "metrics": {
+          "bytes": 324531,
+          "correct": 1,
+          "wall_ms": 50.003
+        },
+        "wallMs": 50.003
+      },
+      "b": {
+        "ok": true,
+        "metrics": {
+          "bytes": 8359,
+          "correct": 1,
+          "wall_ms": 91.091
+        },
+        "wallMs": 91.091
+      },
+      "bRepeat": {
+        "ok": true,
+        "metrics": {
+          "bytes": 8359,
+          "correct": 1,
+          "wall_ms": 89.865
+        },
+        "wallMs": 89.865
+      }
+    }
+  ]
+}

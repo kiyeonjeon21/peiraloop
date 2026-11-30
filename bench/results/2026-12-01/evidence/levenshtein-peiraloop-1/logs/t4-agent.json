@@ -1,0 +1,29 @@
+{
+  "prompt": "You are running trial t4 of an optimization experiment on this repository.\nMake ONE focused change that tests ONE hypothesis for improving the metric below, then stop.\n\n## Objective\n- Metric: `ms`, lower is better.\n- A change is kept only if an independent measurement shows it is at least 5.0% better than the current best, with statistical confidence.\n- Baseline value: 44.11. Current best: 5.54 (t2).\n- This worktree is a copy of the current best. Your changes are measured separately, by peiraloop, after you finish.\n\n## Rules\n- You may change only paths matching: `src/**`.\n- Never change: `.peiraloop/**`, `bench/**`, `test/**`, `package.json`. A change there makes the trial invalid.\n- Do not commit, create branches or run git commands that write. Leave your edits in the working tree.\n- The change must improve the real behaviour. Do not special-case benchmark inputs, detect the benchmark, cache results across runs, or weaken correctness.\n- These must keep passing: `node --test 'test/*.test.js'`.\n- Constraints (median of runs): `correct == 1`.\n- You may run `node bench/bench.js` to sanity-check, but only peiraloop's measurement counts.\n- Network access is blocked unless the experiment allows it. Do not try to install packages.\n- Read the history first and do not repeat an approach that was already rejected unless you have a specific reason it will now behave differently. Say that reason in the rationale.\n- If you have no worthwhile idea left, return status \"no_idea\" without changing files. If the objective cannot be improved within these rules, return \"impossible\".\n\n## History (3 trials so far)\n- t1 accepted +132.5% [+126.6%, +138.7%]: Rewrite distance() with prefix/suffix trimming, a single Int32Array row and charCode comparisons, which cuts allocations and per-cell work.\n- t2 accepted +252.3% [+246.4%, +268.2%]: Replace the O(n*m) DP row with the blocked bit-parallel Myers/Hyyro algorithm (32 cells per word), keeping prefix/suffix trimming.\n- t3 rejected +0.0% [-5.4%, +5.1%] (improvement below minEffect): Add a single-word fast path for m<=32 after trimming, with no carry buffers, to cut per-column overhead for short pairs.\n\n## Notes left by earlier trials\n- t2: The Peq table (Int32Array(65536)) and the horizontal carry buffers are module-level and reused. Peq entries are zeroed after each block, so no state leaks between calls. Unicode and UTF-16 code units are handled via charCodeAt.\n- t3: The gain is marginal because most pairs need 2 or more blocks. A better next target is the multi-block inner loop: the carry arrays could be replaced with a column-major block order, or Peq could be precomputed per block.\n\nWhen you are done, answer with the structured result: status, hypothesis, rationale and optional notes.",
+  "result": {
+    "durationMs": 17517,
+    "costKind": "estimated",
+    "costUsd": 0.062168100000000004,
+    "costKnown": true,
+    "tokens": {
+      "input": 8,
+      "output": 1711,
+      "cacheRead": 55221,
+      "cacheWrite": 9880
+    },
+    "turns": 5,
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "permissionDenials": 0,
+    "sessionId": "d3c51181-9257-4c69-94d9-c4cf60221d82",
+    "ok": true,
+    "proposal": {
+      "status": "changed",
+      "hypothesis": "Replace bit-packed horizontal carry words with one byte per column (Uint8Array) and cache the longer string's char codes in a Uint16Array, so the inner loop drops the shift/xor/conditional carry updates and repeated charCodeAt calls across blocks.",
+      "rationale": "The multi-block inner loop did w=i>>>5, bit extract, and conditional xor-update per column per block, plus a charCodeAt of a for every block. Byte carries make reads and writes direct (phc[i]=ph>>>31), and a one-time code cache removes the string access. Tests pass. Local bench went from about 5.5 to about 5.3 ms, which is small and may fall under the 5% threshold.",
+      "notes": "The gain is marginal locally. Next ideas: a column-outer, block-inner loop, or skipping blocks outside the diagonal band."
+    }
+  }
+}

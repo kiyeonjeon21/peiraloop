@@ -1,0 +1,89 @@
+diff --git a/src/codec.js b/src/codec.js
+index d12ca3e..cd0f89c 100644
+--- a/src/codec.js
++++ b/src/codec.js
+@@ -1,10 +1,82 @@
+ // Encode sensor readings to bytes and back. decode(encode(records)) must equal records exactly.
+ // A record is { ts: integer milliseconds, sensor: string, temp: number with at most 2 decimals, ok: boolean }.
++import zlib from 'node:zlib'
++
++function pushVar(a, n) {
++  while (n >= 128) { a.push((n % 128) | 128); n = Math.floor(n / 128) }
++  a.push(n)
++}
++const zz = n => (n >= 0 ? n * 2 : -n * 2 - 1)
++const unzz = n => (n % 2 ? -(n + 1) / 2 : n / 2)
++
++const K = 64
++function pred(h) {
++  const n = Math.min(K, h.length)
++  if (!n) return 0
++  if (n < 4) return Math.round(h[h.length - 1])
++  // least-squares line over the last n points, extrapolated one step ahead
++  let st = 0, sy = 0, sty = 0
++  for (let i = 0; i < n; i++) { const y = h[h.length - n + i]; st += i; sy += y; sty += i * y }
++  const mt = st / n
++  let stt = 0
++  for (let i = 0; i < n; i++) stt += (i - mt) * (i - mt)
++  const slope = (sty - mt * sy) / stt
++  return Math.round(sy / n + slope * (n - mt))
++}
+ 
+ export function encode(records) {
+-  return Buffer.from(JSON.stringify(records), 'utf8')
++  const names = [...new Set(records.map(r => r.sensor))]
++  const idx = new Map(names.map((s, i) => [s, i]))
++  const head = []
++  pushVar(head, records.length)
++  pushVar(head, names.length)
++  for (const s of names) { const b = Buffer.from(s, 'utf8'); pushVar(head, b.length); head.push(...b) }
++  let min = Infinity, prev = 0
++  const deltas = records.map(r => { const d = r.ts - prev; prev = r.ts; return d })
++  for (let i = 1; i < deltas.length; i++) if (deltas[i] < min) min = deltas[i]
++  if (!isFinite(min)) min = 0
++  pushVar(head, records.length ? zz(records[0].ts) : 0)
++  pushVar(head, zz(min))
++  const tsC = [], snC = [], tpC = [], okC = []
++  let lastBad = -1, nBad = 0
++  const hist = []
++  records.forEach((r, i) => {
++    if (i) pushVar(tsC, deltas[i] - min)
++    pushVar(snC, idx.get(r.sensor))
++    const c = Math.round(r.temp * 100)
++    pushVar(tpC, zz(c - pred(hist)))
++    if (!r.ok) { pushVar(okC, i - lastBad - 1); lastBad = i; nBad++ }
++    hist.push(c)
++  })
++  const raw = Buffer.from([...head, ...tsC, ...snC, ...tpC, ...okC])
++  const lens = []
++  pushVar(lens, tsC.length); pushVar(lens, snC.length); pushVar(lens, nBad)
++  return zlib.brotliCompressSync(Buffer.concat([Buffer.from(lens), raw]), {
++    params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_LGWIN]: 24, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: 0 },
++  })
+ }
+ 
+ export function decode(buf) {
+-  return JSON.parse(Buffer.from(buf).toString('utf8'))
++  const b = zlib.brotliDecompressSync(Buffer.from(buf))
++  let p = 0
++  const rv = () => { let n = 0, m = 1, c; do { c = b[p++]; n += (c & 127) * m; m *= 128 } while (c & 128); return n }
++  rv(); rv(); const nBad = rv()
++  const n = rv(), k = rv()
++  const names = []
++  for (let i = 0; i < k; i++) { const l = rv(); names.push(b.toString('utf8', p, p + l)); p += l }
++  const first = unzz(rv()), min = unzz(rv())
++  const ts = []
++  for (let i = 0; i < n; i++) ts.push(i ? ts[i - 1] + rv() + min : first)
++  const out = []
++  const hist = []
++  const sn = []
++  for (let i = 0; i < n; i++) sn.push(rv())
++  for (let i = 0; i < n; i++) {
++    const c = pred(hist) + unzz(rv())
++    hist.push(c)
++    out.push({ ts: ts[i], sensor: names[sn[i]], temp: c / 100, ok: true })
++  }
++  let pos = -1
++  for (let j = 0; j < nBad; j++) { pos += rv() + 1; out[pos].ok = false }
++  return out
+ }

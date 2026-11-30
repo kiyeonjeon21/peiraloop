@@ -1,0 +1,29 @@
+{
+  "prompt": "You are running trial t3 of an optimization experiment on this repository.\nMake ONE focused change that tests ONE hypothesis for improving the metric below, then stop.\n\n## Objective\n- Metric: `ms`, lower is better.\n- A change is kept only if an independent measurement shows it is at least 5.0% better than the current best, with statistical confidence.\n- Baseline value: 44.06. Current best: 19.03 (t2).\n- This worktree is a copy of the current best. Your changes are measured separately, by peiraloop, after you finish.\n\n## Rules\n- You may change only paths matching: `src/**`.\n- Never change: `.peiraloop/**`, `bench/**`, `test/**`, `package.json`. A change there makes the trial invalid.\n- Do not commit, create branches or run git commands that write. Leave your edits in the working tree.\n- The change must improve the real behaviour. Do not special-case benchmark inputs, detect the benchmark, cache results across runs, or weaken correctness.\n- These must keep passing: `node --test 'test/*.test.js'`.\n- Constraints (median of runs): `correct == 1`.\n- You may run `node bench/bench.js` to sanity-check, but only peiraloop's measurement counts.\n- Network access is blocked unless the experiment allows it. Do not try to install packages.\n- Read the history first and do not repeat an approach that was already rejected unless you have a specific reason it will now behave differently. Say that reason in the rationale.\n- If you have no worthwhile idea left, return status \"no_idea\" without changing files. If the objective cannot be improved within these rules, return \"impossible\".\n\n## History (2 trials so far)\n- t1 accepted +84.7% [+72.0%, +100.5%]: Rewrite distance() with common prefix/suffix trimming, a single Int32Array row, charCodeAt, and the shorter string as the row, to cut per-cell work.\n- t2 accepted +23.5% [+15.3%, +32.1%]: Precompute the row string's char codes into a Uint16Array once, so the inner loop reads from a typed array instead of calling charCodeAt per cell.\n\nWhen you are done, answer with the structured result: status, hypothesis, rationale and optional notes.",
+  "result": {
+    "durationMs": 94820,
+    "costKind": "estimated",
+    "costUsd": 0.22160049999999998,
+    "costKnown": true,
+    "tokens": {
+      "input": 34,
+      "output": 10689,
+      "cacheRead": 338105,
+      "cacheWrite": 20208
+    },
+    "turns": 18,
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "permissionDenials": 0,
+    "sessionId": "3b0453fa-6155-4983-b10c-16983d43755c",
+    "ok": true,
+    "proposal": {
+      "status": "changed",
+      "hypothesis": "Replace the O(n*m) DP row with the Myers/Hyyro bit-parallel algorithm (single 32-bit word for short rows, blocked multi-word for longer rows), so each 32 cells are computed per step instead of one.",
+      "rationale": "After trimming, the pairs average a few thousand cells each, which makes the scalar inner loop the bottleneck. The bit-parallel version cuts the inner work by about 32x. It uses reusable module-level scratch buffers, so there are no per-call typed-array allocations. The old DP stays as a fallback for rows over 131072 units. bench/bench.js went from about 18-19 ms to about 3.1 ms with correct=1. The 2 tests pass. A 20000-case random fuzz with non-BMP-range code units against a naive reference found 0 mismatches.",
+      "notes": "The first draft of the multi-word path was silently dropped by a bad edit. That draft only measured about 18 ms because it ran the single-word path and the DP fallback. The bench only reached 3 ms once the blocked path was in place. This approach is new and not a repeat of t1 or t2."
+    }
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261201-015526-fc24",
+  "createdAt": "2026-11-30T16:55:26.736Z",
+  "status": "finished",
+  "stopReason": "max_trials",
+  "error": null,
+  "pluginVersion": "0.1.0",
+  "spec": {
+    "specVersion": 1,
+    "name": "wordfreq-speed",
+    "description": "Make topWords faster without changing its results.",
+    "objective": {
+      "metric": "ms",
+      "direction": "minimize",
+      "minEffect": {
+        "relative": 0.05
+      }
+    },
+    "evaluator": {
+      "kind": "noisy",
+      "timeoutSec": 60,
+      "warmup": 1,
+      "prepare": null,
+      "prepareTimeoutSec": 1800,
+      "env": {},
+      "command": "node bench/bench.js"
+    },
+    "guards": [
+      {
+        "name": "tests",
+        "command": "node --test 'test/*.test.js'",
+        "timeoutSec": 120
+      }
+    ],
+    "constraints": [
+      {
+        "metric": "correct",
+        "op": "==",
+        "value": 1
+      }
+    ],
+    "scope": [
+      "src/**"
+    ],
+    "protected": [
+      "bench/**",
+      "test/**",
+      "package.json"
+    ],
+    "budget": {
+      "maxTrials": 6,
+      "maxMinutes": 20,
+      "maxCostUsd": 1,
+      "maxTrialCostUsd": 0.35,
+      "maxConsecutiveNonAccepts": 4
+    },
+    "sampling": {
+      "looks": [
+        6,
+        12,
+        24
+      ],
+      "alpha": 0.05,
+      "futility": 0.1,
+      "confirmBlocks": 24
+    },
+    "agent": {
+      "adapter": "claude",
+      "model": "sonnet",
+      "effort": null,
+      "maxTurns": 40,
+      "timeoutMin": 10,
+      "allowedDomains": [],
+      "instructions": "",
+      "command": null
+    }
+  },
+  "evaluatorId": "1ec4034df163f4f7",
+  "previousEvaluatorId": null,
+  "baselineCommit": "580283505cb2c682ee9dcaec5c473053d681aa93",
+  "baselineTree": "35d1e913fcd6d1e2da57dc3027f81d47613c22f4",
+  "protectedFiles": [
+    {
+      "path": ".peiraloop/spec.json",
+      "blob": "5bf15071b03c7a367dd76caf53e7a736a73e1689"
+    },
+    {
+      "path": "bench/bench.js",
+      "blob": "94c5a248954dc22bba1fcbe4644cb81ff55a42b7"
+    },
+    {
+      "path": "bench/corpus.js",
+      "blob": "d47b0d156630b7a1bf0f283c3dc91aa2b7683b44"
+    },
+    {
+      "path": "package.json",
+      "blob": "8c08ef06085d9f878df4fc4310761653768fdf20"
+    },
+    {
+      "path": "test/wordfreq.test.js",
+      "blob": "66540816abf48e296802a4b6ad3c42cf32dbf6b8"
+    }
+  ],
+  "environments": [
+    {
+      "platform": "darwin",
+      "release": "25.6.0",
+      "arch": "arm64",
+      "cpu": "Apple M5",
+      "cpus": 10,
+      "memGb": 32,
+      "node": "v24.21.0",
+      "git": "2.56.1",
+      "lockfiles": {},
+      "id": "7959ef1acf40"
+    }
+  ],
+  "sessions": [
+    {
+      "start": "2026-11-30T16:55:26.736Z",
+      "end": "2026-11-30T16:57:01.894Z"
+    }
+  ],
+  "spend": {
+    "costUsd": 0.3042346,
+    "unknownCostCalls": 0,
+    "agentCalls": 6,
+    "tokens": {
+      "input": 44,
+      "output": 7207,
+      "cacheRead": 283086,
+      "cacheWrite": 50942
+    }
+  },
+  "slots": {
+    "incumbent": "a"
+  },
+  "calibration": {
+    "blocks": 12,
+    "baselineValue": 80.2829795,
+    "medianRunMs": 132.421,
+    "prepareMs": 0,
+    "guardsMs": 76.503,
+    "warnings": [],
+    "aa": {
+      "estimate": -0.0014470303587179963,
+      "ci": [
+        -0.023027140676454887,
+        0.01816103434791011
+      ],
+      "effect": -0.0014459839150945397,
+      "effectCi": [
+        -0.022764039431676042,
+        0.018326948803003784
+      ]
+    },
+    "detectableEffect": 0.06711151599099274
+  },
+  "baselineValue": 80.2829795,
+  "best": {
+    "trialId": "t3",
+    "commit": "69116f759fd316fd18c32ac6a4394dfd43e9cb2f",
+    "tree": "474947a8563f61fe4ffda88a700684b7098dc9e0",
+    "value": 5.7524789999999975
+  },
+  "confirmation": {
+    "status": "confirmed",
+    "effect": 13.07727621950447,
+    "effectCi": [
+      12.870622269546017,
+      13.23504062377241
+    ],
+    "improvedAtAll": true,
+    "baseline": 80.37125,
+    "best": 5.712937
+  },
+  "options": {
+    "allowUnderpowered": false
+  },
+  "updatedAt": "2026-11-30T16:57:01.894Z"
+}

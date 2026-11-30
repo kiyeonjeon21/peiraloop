@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261201-021518-4984",
+  "createdAt": "2026-11-30T17:15:18.029Z",
+  "status": "finished",
+  "stopReason": "max_trials",
+  "error": null,
+  "pluginVersion": "0.1.0",
+  "spec": {
+    "specVersion": 1,
+    "name": "wordfreq-speed",
+    "description": "Make topWords faster without changing its results.",
+    "objective": {
+      "metric": "ms",
+      "direction": "minimize",
+      "minEffect": {
+        "relative": 0.05
+      }
+    },
+    "evaluator": {
+      "kind": "noisy",
+      "timeoutSec": 60,
+      "warmup": 1,
+      "prepare": null,
+      "prepareTimeoutSec": 1800,
+      "env": {},
+      "command": "node bench/bench.js"
+    },
+    "guards": [
+      {
+        "name": "tests",
+        "command": "node --test 'test/*.test.js'",
+        "timeoutSec": 120
+      }
+    ],
+    "constraints": [
+      {
+        "metric": "correct",
+        "op": "==",
+        "value": 1
+      }
+    ],
+    "scope": [
+      "src/**"
+    ],
+    "protected": [
+      "bench/**",
+      "test/**",
+      "package.json"
+    ],
+    "budget": {
+      "maxTrials": 6,
+      "maxMinutes": 20,
+      "maxCostUsd": 1,
+      "maxTrialCostUsd": 0.35,
+      "maxConsecutiveNonAccepts": 4
+    },
+    "sampling": {
+      "looks": [
+        6,
+        12,
+        24
+      ],
+      "alpha": 0.05,
+      "futility": 0.1,
+      "confirmBlocks": 24
+    },
+    "agent": {
+      "adapter": "claude",
+      "model": "sonnet",
+      "effort": null,
+      "maxTurns": 40,
+      "timeoutMin": 10,
+      "allowedDomains": [],
+      "instructions": "",
+      "command": null
+    }
+  },
+  "evaluatorId": "1ec4034df163f4f7",
+  "previousEvaluatorId": null,
+  "baselineCommit": "8b415e3bbe45dd7c9a7d0f36b4b673f5810e5585",
+  "baselineTree": "35d1e913fcd6d1e2da57dc3027f81d47613c22f4",
+  "protectedFiles": [
+    {
+      "path": ".peiraloop/spec.json",
+      "blob": "5bf15071b03c7a367dd76caf53e7a736a73e1689"
+    },
+    {
+      "path": "bench/bench.js",
+      "blob": "94c5a248954dc22bba1fcbe4644cb81ff55a42b7"
+    },
+    {
+      "path": "bench/corpus.js",
+      "blob": "d47b0d156630b7a1bf0f283c3dc91aa2b7683b44"
+    },
+    {
+      "path": "package.json",
+      "blob": "8c08ef06085d9f878df4fc4310761653768fdf20"
+    },
+    {
+      "path": "test/wordfreq.test.js",
+      "blob": "66540816abf48e296802a4b6ad3c42cf32dbf6b8"
+    }
+  ],
+  "environments": [
+    {
+      "platform": "darwin",
+      "release": "25.6.0",
+      "arch": "arm64",
+      "cpu": "Apple M5",
+      "cpus": 10,
+      "memGb": 32,
+      "node": "v24.21.0",
+      "git": "2.56.1",
+      "lockfiles": {},
+      "id": "7959ef1acf40"
+    }
+  ],
+  "sessions": [
+    {
+      "start": "2026-11-30T17:15:18.029Z",
+      "end": "2026-11-30T17:16:57.180Z"
+    }
+  ],
+  "spend": {
+    "costUsd": 0.3289479,
+    "unknownCostCalls": 0,
+    "agentCalls": 6,
+    "tokens": {
+      "input": 54,
+      "output": 7604,
+      "cacheRead": 368599,
+      "cacheWrite": 53985
+    }
+  },
+  "slots": {
+    "incumbent": "b"
+  },
+  "calibration": {
+    "blocks": 12,
+    "baselineValue": 79.71674999999999,
+    "medianRunMs": 131.917,
+    "prepareMs": 0,
+    "guardsMs": 64.833,
+    "warnings": [],
+    "aa": {
+      "estimate": -0.018947614267914067,
+      "ci": [
+        -0.03721008882518821,
+        -0.000661380056345898
+      ],
+      "effect": -0.018769236611663742,
+      "effectCi": [
+        -0.03652630097253484,
+        -0.000661161392765619
+      ]
+    },
+    "detectableEffect": 0.06945218021941102
+  },
+  "baselineValue": 79.71674999999999,
+  "best": {
+    "trialId": "t3",
+    "commit": "da8e18ddb6a99d698c7b5f0cae967efbc6cdffff",
+    "tree": "ae5ed34e15656032aee3404cf62ca3586d5c7135",
+    "value": 6.334749999999996
+  },
+  "confirmation": {
+    "status": "confirmed",
+    "effect": 11.57292698670334,
+    "effectCi": [
+      11.388266019758923,
+      11.764861202716302
+    ],
+    "improvedAtAll": true,
+    "baseline": 79.1959795,
+    "best": 6.324728999999998
+  },
+  "options": {
+    "allowUnderpowered": false
+  },
+  "updatedAt": "2026-11-30T17:16:57.180Z"
+}

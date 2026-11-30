@@ -1,0 +1,56 @@
+{
+  "blocks": [
+    {
+      "i": 0,
+      "order": [
+        "a",
+        "b",
+        "b"
+      ],
+      "a": {
+        "ok": true,
+        "metrics": {
+          "bytes": 324531,
+          "correct": 1,
+          "wall_ms": 48.835
+        },
+        "wallMs": 48.835
+      },
+      "b": {
+        "ok": true,
+        "metrics": {
+          "bytes": 324531,
+          "correct": 1,
+          "wall_ms": 50.573
+        },
+        "wallMs": 50.573
+      },
+      "bRepeat": {
+        "ok": true,
+        "metrics": {
+          "bytes": 324531,
+          "correct": 1,
+          "wall_ms": 49.582
+        },
+        "wallMs": 49.582
+      }
+    }
+  ],
+  "warmup": [],
+  "summary": {
+    "n": 1,
+    "estimate": 0,
+    "ci": [
+      0,
+      0
+    ],
+    "effect": 0,
+    "effectCi": [
+      0,
+      0
+    ],
+    "incumbent": 324531,
+    "candidate": 324531
+  },
+  "status": "decided"
+}

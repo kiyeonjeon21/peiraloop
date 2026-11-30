@@ -1,0 +1,29 @@
+{
+  "prompt": "You are running trial t2 of an optimization experiment on this repository.\nMake ONE focused change that tests ONE hypothesis for improving the metric below, then stop.\n\n## Objective\n- Metric: `bytes`, lower is better.\n- A change is kept only if an independent measurement shows it is at least 2.0% better than the current best, with statistical confidence.\n- Baseline value: 324531.0. Current best: 20886.0 (t1).\n- This worktree is a copy of the current best. Your changes are measured separately, by peiraloop, after you finish.\n\n## Rules\n- You may change only paths matching: `src/**`.\n- Never change: `.peiraloop/**`, `bench/**`, `test/**`, `package.json`. A change there makes the trial invalid.\n- Do not commit, create branches or run git commands that write. Leave your edits in the working tree.\n- The change must improve the real behaviour. Do not special-case benchmark inputs, detect the benchmark, cache results across runs, or weaken correctness.\n- These must keep passing: `node --test 'test/*.test.js'`.\n- Constraints (median of runs): `correct == 1`.\n- You may run `node bench/bench.js` to sanity-check, but only peiraloop's measurement counts.\n- Network access is blocked unless the experiment allows it. Do not try to install packages.\n- Read the history first and do not repeat an approach that was already rejected unless you have a specific reason it will now behave differently. Say that reason in the rationale.\n- If you have no worthwhile idea left, return status \"no_idea\" without changing files. If the objective cannot be improved within these rules, return \"impossible\".\n\n## History (1 trial so far)\n- t1 accepted +1453.8% [+1453.8%, +1453.8%]: Replace JSON text with a compact binary encoding: a sensor dictionary plus per-record varint deltas for ts and temp (in centi-units), with the ok flag packed into the sensor index. This should cut the\n\n## Notes left by earlier trials\n- t1: Possible further gains: entropy-code or bit-pack the temp deltas, and predict the sensor index from the cyclic pattern. Compressing with zlib would likely help but was not tried.\n\nWhen you are done, answer with the structured result: status, hypothesis, rationale and optional notes.",
+  "result": {
+    "durationMs": 12518,
+    "costKind": "estimated",
+    "costUsd": 0.0503646,
+    "costKnown": true,
+    "tokens": {
+      "input": 8,
+      "output": 934,
+      "cacheRead": 53846,
+      "cacheWrite": 8906
+    },
+    "turns": 5,
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "permissionDenials": 0,
+    "sessionId": "c951ebc6-10a0-4de9-ae1b-921f43006d5d",
+    "ok": true,
+    "proposal": {
+      "status": "changed",
+      "hypothesis": "Brotli-compress the binary varint body (new format byte 2, kept only if smaller) to exploit the residual regularity in the sensor index and deltas.",
+      "rationale": "t1's notes suggested zlib/entropy coding was untried. The local bench went from 20886 to 12537 bytes (about 40% smaller) with correct=1, and all 4 tests pass. Decoding is backward compatible with format bytes 0 and 1.",
+      "notes": ""
+    }
+  }
+}

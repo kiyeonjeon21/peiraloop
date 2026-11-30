@@ -1,0 +1,80 @@
+diff --git a/src/wordfreq.js b/src/wordfreq.js
+index 5bff2e1..cba7467 100644
+--- a/src/wordfreq.js
++++ b/src/wordfreq.js
+@@ -2,24 +2,62 @@
+ // A word is a maximal run of the characters a-z and the apostrophe, after lowercasing.
+ // Ties are broken alphabetically. Returns [[word, count], ...].
+ export function topWords(text, k) {
+-  const words = []
++  const map = new Map()
++  const add = w => {
++    const e = map.get(w)
++    if (e === undefined) map.set(w, { count: 1 })
++    else e.count++
++  }
++  let upper = false
+   let cur = ''
+-  for (const ch of text) {
+-    const c = ch.toLowerCase()
+-    if (/[a-z']/.test(c)) cur += c
+-    else {
+-      if (cur) words.push(cur)
++  let start = -1
++  const n = text.length
++  for (let i = 0; i < n; i++) {
++    const code = text.charCodeAt(i)
++    if ((code >= 97 && code <= 122) || code === 39 || (code >= 65 && code <= 90)) {
++      if (start < 0) start = i
++      if (code < 91 && code > 64) upper = true
++      continue
++    }
++    if (code < 128) {
++      if (start >= 0 && cur === '') {
++        const w = text.slice(start, i)
++        add(upper ? w.toLowerCase() : w)
++        upper = false
++        start = -1
++        continue
++      }
++      if (start >= 0) {
++        cur += text.slice(start, i)
++        start = -1
++      }
++      if (cur) {
++        add(cur.toLowerCase())
++        cur = ''
++      }
++      continue
++    }
++    // Non-ASCII: lowercasing may yield matching characters (e.g. the Kelvin sign).
++    const c = text[i].toLowerCase()
++    if (/[a-z']/.test(c)) {
++      if (start >= 0) {
++        cur += text.slice(start, i)
++        start = -1
++      }
++      cur += c
++    } else {
++      if (start >= 0) {
++        cur += text.slice(start, i)
++        start = -1
++      }
++      if (cur) add(cur.toLowerCase())
+       cur = ''
+     }
+   }
+-  if (cur) words.push(cur)
+-
++  if (start >= 0) cur += text.slice(start)
++  if (cur) add(cur.toLowerCase())
+   const counts = []
+-  for (const w of words) {
+-    const entry = counts.find(x => x.word === w)
+-    if (entry) entry.count++
+-    else counts.push({ word: w, count: 1 })
+-  }
++  for (const [word, e] of map) counts.push({ word, count: e.count })
+   counts.sort((a, b) => b.count - a.count || (a.word < b.word ? -1 : a.word > b.word ? 1 : 0))
+   return counts.slice(0, k).map(x => [x.word, x.count])
+ }

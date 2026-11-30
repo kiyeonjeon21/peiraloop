@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261201-014615-945f",
+  "createdAt": "2026-11-30T16:46:15.023Z",
+  "status": "finished",
+  "stopReason": "max_trials",
+  "error": null,
+  "pluginVersion": "0.1.0",
+  "spec": {
+    "specVersion": 1,
+    "name": "levenshtein",
+    "description": "Make distance() faster without changing its results.",
+    "objective": {
+      "metric": "ms",
+      "direction": "minimize",
+      "minEffect": {
+        "relative": 0.05
+      }
+    },
+    "evaluator": {
+      "kind": "noisy",
+      "timeoutSec": 60,
+      "warmup": 1,
+      "prepare": null,
+      "prepareTimeoutSec": 1800,
+      "env": {},
+      "command": "node bench/bench.js"
+    },
+    "guards": [
+      {
+        "name": "tests",
+        "command": "node --test 'test/*.test.js'"
+      }
+    ],
+    "constraints": [
+      {
+        "metric": "correct",
+        "op": "==",
+        "value": 1
+      }
+    ],
+    "scope": [
+      "src/**"
+    ],
+    "protected": [
+      "bench/**",
+      "test/**",
+      "package.json"
+    ],
+    "agent": {
+      "adapter": "claude",
+      "model": "sonnet",
+      "effort": null,
+      "maxTurns": 40,
+      "timeoutMin": 10,
+      "allowedDomains": [],
+      "instructions": "",
+      "command": null
+    },
+    "budget": {
+      "maxTrials": 6,
+      "maxMinutes": 20,
+      "maxCostUsd": 1,
+      "maxTrialCostUsd": 0.35,
+      "maxConsecutiveNonAccepts": 4
+    },
+    "sampling": {
+      "looks": [
+        6,
+        12,
+        24
+      ],
+      "alpha": 0.05,
+      "futility": 0.1,
+      "confirmBlocks": 24
+    }
+  },
+  "evaluatorId": "0c097ecdc418e332",
+  "previousEvaluatorId": null,
+  "baselineCommit": "35cc7e57b40f408a6d5e92d954be10ecfb0b4569",
+  "baselineTree": "d9497fc481ae8b59d42474f6fd4487f53251df4a",
+  "protectedFiles": [
+    {
+      "path": ".peiraloop/spec.json",
+      "blob": "71cbf213ab43f915b206093d72e455a84a585140"
+    },
+    {
+      "path": "bench/bench.js",
+      "blob": "414bdf5ec553016c54dc65e9b382a18ffe58af28"
+    },
+    {
+      "path": "bench/data.js",
+      "blob": "5b94486fbc7926f29cb2c6e4625a8355eecda9a0"
+    },
+    {
+      "path": "package.json",
+      "blob": "3bad6d3959978769218e0faba998dc94099a53b3"
+    },
+    {
+      "path": "test/distance.test.js",
+      "blob": "dae30aca599895ab67b54906ad57ac44e15fcf99"
+    }
+  ],
+  "environments": [
+    {
+      "platform": "darwin",
+      "release": "25.6.0",
+      "arch": "arm64",
+      "cpu": "Apple M5",
+      "cpus": 10,
+      "memGb": 32,
+      "node": "v24.21.0",
+      "git": "2.56.1",
+      "lockfiles": {},
+      "id": "7959ef1acf40"
+    }
+  ],
+  "sessions": [
+    {
+      "start": "2026-11-30T16:46:15.023Z",
+      "end": "2026-11-30T16:48:45.349Z"
+    }
+  ],
+  "spend": {
+    "costUsd": 0.41589909999999997,
+    "unknownCostCalls": 0,
+    "agentCalls": 6,
+    "tokens": {
+      "input": 58,
+      "output": 12433,
+      "cacheRead": 409971,
+      "cacheWrite": 62614
+    }
+  },
+  "slots": {
+    "incumbent": "b"
+  },
+  "calibration": {
+    "blocks": 12,
+    "baselineValue": 44.11145849999999,
+    "medianRunMs": 178.0675,
+    "prepareMs": 0,
+    "guardsMs": 66.789,
+    "warnings": [],
+    "aa": {
+      "estimate": -0.006632247442254721,
+      "ci": [
+        -0.0410427906888465,
+        0.03134795411667093
+      ],
+      "effect": -0.006610302630462472,
+      "effectCi": [
+        -0.04021194092311475,
+        0.03184447596317064
+      ]
+    },
+    "detectableEffect": 0.06568319412160539
+  },
+  "baselineValue": 44.11145849999999,
+  "best": {
+    "trialId": "t5",
+    "commit": "1ed20a537ffda8c8cecac24c3d8a132384ab4357",
+    "tree": "5ab6a7c2e6cf4252de34de3ea8a0a14af7c5af10",
+    "value": 4.416791500000002
+  },
+  "confirmation": {
+    "status": "confirmed",
+    "effect": 9.154292998257999,
+    "effectCi": [
+      9.016550082316659,
+      9.322495531477532
+    ],
+    "improvedAtAll": true,
+    "baseline": 43.7061455,
+    "best": 4.319457999999997
+  },
+  "options": {
+    "allowUnderpowered": false
+  },
+  "updatedAt": "2026-11-30T16:48:45.349Z"
+}

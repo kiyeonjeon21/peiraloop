@@ -1,0 +1,96 @@
+diff --git a/src/distance.js b/src/distance.js
+index 21f8dae..43b0778 100644
+--- a/src/distance.js
++++ b/src/distance.js
+@@ -1,19 +1,79 @@
+ // Levenshtein edit distance between two strings, counted in UTF-16 code units:
+ // the minimum number of single-unit insertions, deletions and substitutions.
++// Uses the blocked bit-parallel algorithm of Myers/Hyyro (32 cells per word).
++const idx = new Int32Array(0x10000)
++let peqT = new Int32Array(1024)
++let pvs = new Int32Array(16)
++let mvs = new Int32Array(16)
++
+ export function distance(a, b) {
+   if (a === b) return 0
+-  let prev = new Array(b.length + 1)
+-  let cur = new Array(b.length + 1)
+-  for (let j = 0; j <= b.length; j++) prev[j] = j
+-  for (let i = 1; i <= a.length; i++) {
+-    cur[0] = i
+-    for (let j = 1; j <= b.length; j++) {
+-      const cost = a[i - 1] === b[j - 1] ? 0 : 1
+-      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
++  if (a.length < b.length) { const t = a; a = b; b = t }
++  let n = a.length
++  let m = b.length
++  let s = 0
++  while (s < m && a.charCodeAt(s) === b.charCodeAt(s)) s++
++  while (m > s && a.charCodeAt(n - 1) === b.charCodeAt(m - 1)) { n--; m-- }
++  if (m === s) return n - s
++  const off = s
++  n -= s
++  m -= s
++  const vsize = (m + 31) >>> 5
++  const need = (m + 1) * vsize
++  if (peqT.length < need) peqT = new Int32Array(need * 2)
++  if (pvs.length < vsize) { pvs = new Int32Array(vsize * 2); mvs = new Int32Array(vsize * 2) }
++  let c = 0
++  for (let k = 0; k < m; k++) {
++    const ch = b.charCodeAt(off + k)
++    let id = idx[ch]
++    if (id === 0) {
++      id = ++c
++      idx[ch] = id
++      const base = id * vsize
++      for (let w = 0; w < vsize; w++) peqT[base + w] = 0
+     }
+-    const t = prev
+-    prev = cur
+-    cur = t
++    peqT[id * vsize + (k >>> 5)] |= 1 << k
+   }
+-  return prev[b.length]
++  for (let w = 0; w < vsize; w++) { peqT[w] = 0; pvs[w] = -1; mvs[w] = 0 }
++  const last = vsize - 1
++  const lastBit = (m - 1) & 31
++  let score = m
++  for (let i = 0; i < n; i++) {
++    const base = idx[a.charCodeAt(off + i)] * vsize
++    let pin = 1
++    let min = 0
++    for (let w = 0; w < last; w++) {
++      const eq = peqT[base + w] | min
++      const pv = pvs[w]
++      const mv = mvs[w]
++      const xv = peqT[base + w] | mv
++      const xh = ((((eq) & pv) + pv) ^ pv) | eq
++      let ph = mv | ~(xh | pv)
++      let mh = pv & xh
++      const pout = ph >>> 31
++      const mout = mh >>> 31
++      ph = (ph << 1) | pin
++      mh = (mh << 1) | min
++      pvs[w] = mh | ~(xv | ph)
++      mvs[w] = ph & xv
++      pin = pout
++      min = mout
++    }
++    const e0 = peqT[base + last]
++    const eq = e0 | min
++    const pv = pvs[last]
++    const mv = mvs[last]
++    const xv = e0 | mv
++    const xh = ((((eq) & pv) + pv) ^ pv) | eq
++    let ph = mv | ~(xh | pv)
++    let mh = pv & xh
++    score += (ph >>> lastBit) & 1
++    score -= (mh >>> lastBit) & 1
++    ph = (ph << 1) | pin
++    mh = (mh << 1) | min
++    pvs[last] = mh | ~(xv | ph)
++    mvs[last] = ph & xv
++  }
++  for (let k = 0; k < m; k++) idx[b.charCodeAt(off + k)] = 0
++  return score
+ }

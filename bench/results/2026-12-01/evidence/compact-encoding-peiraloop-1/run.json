@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261201-013956-efd8",
+  "createdAt": "2026-11-30T16:39:56.918Z",
+  "status": "finished",
+  "stopReason": "max_trials",
+  "error": null,
+  "pluginVersion": "0.1.0",
+  "spec": {
+    "specVersion": 1,
+    "name": "compact-encoding",
+    "description": "Make the encoded size of the sensor readings smaller while keeping an exact round trip.",
+    "objective": {
+      "metric": "bytes",
+      "direction": "minimize",
+      "minEffect": {
+        "relative": 0.02
+      }
+    },
+    "evaluator": {
+      "kind": "deterministic",
+      "timeoutSec": 60,
+      "warmup": 1,
+      "prepare": null,
+      "prepareTimeoutSec": 1800,
+      "env": {},
+      "command": "node bench/bench.js"
+    },
+    "guards": [
+      {
+        "name": "tests",
+        "command": "node --test 'test/*.test.js'",
+        "timeoutSec": 120
+      }
+    ],
+    "constraints": [
+      {
+        "metric": "correct",
+        "op": "==",
+        "value": 1
+      }
+    ],
+    "scope": [
+      "src/**"
+    ],
+    "protected": [
+      "bench/**",
+      "test/**",
+      "package.json"
+    ],
+    "budget": {
+      "maxTrials": 6,
+      "maxMinutes": 20,
+      "maxCostUsd": 1,
+      "maxTrialCostUsd": 0.35,
+      "maxConsecutiveNonAccepts": 4
+    },
+    "agent": {
+      "adapter": "claude",
+      "model": "sonnet",
+      "effort": null,
+      "maxTurns": 40,
+      "timeoutMin": 10,
+      "allowedDomains": [],
+      "instructions": "",
+      "command": null
+    },
+    "sampling": {
+      "looks": [
+        6,
+        12,
+        24
+      ],
+      "alpha": 0.05,
+      "futility": 0.1,
+      "confirmBlocks": 1
+    }
+  },
+  "evaluatorId": "513c6148b77a5051",
+  "previousEvaluatorId": null,
+  "baselineCommit": "037b7546971688029a249837daa88eb11d4103f4",
+  "baselineTree": "66918d44da8552c7e88114722ebfb92f9e3e4eb6",
+  "protectedFiles": [
+    {
+      "path": ".peiraloop/spec.json",
+      "blob": "26097c551076daf91f71de769d568142af02c464"
+    },
+    {
+      "path": "bench/bench.js",
+      "blob": "745487daf7484e090d8075877311dbbe2efe0945"
+    },
+    {
+      "path": "bench/data.js",
+      "blob": "73e8a46ccc53294277dd8dc2a02a6fd7b2f9bbd7"
+    },
+    {
+      "path": "bench/decode-child.js",
+      "blob": "5ba762e3dae9f82bf94f57b758219af7edf2174d"
+    },
+    {
+      "path": "package.json",
+      "blob": "7dbaf6871aee572d25dd6cef4b24746ef46afcbb"
+    },
+    {
+      "path": "test/codec.test.js",
+      "blob": "b00d406f0d4f46d2a96a2d1c98c179def2076da6"
+    }
+  ],
+  "environments": [
+    {
+      "platform": "darwin",
+      "release": "25.6.0",
+      "arch": "arm64",
+      "cpu": "Apple M5",
+      "cpus": 10,
+      "memGb": 32,
+      "node": "v24.21.0",
+      "git": "2.56.1",
+      "lockfiles": {},
+      "id": "7959ef1acf40"
+    }
+  ],
+  "sessions": [
+    {
+      "start": "2026-11-30T16:39:56.918Z",
+      "end": "2026-11-30T16:42:10.076Z"
+    }
+  ],
+  "spend": {
+    "costUsd": 0.4442593999999999,
+    "unknownCostCalls": 0,
+    "agentCalls": 6,
+    "tokens": {
+      "input": 66,
+      "output": 12516,
+      "cacheRead": 496114,
+      "cacheWrite": 67339
+    }
+  },
+  "slots": {
+    "incumbent": "a"
+  },
+  "calibration": {
+    "blocks": 1,
+    "baselineValue": 324531,
+    "medianRunMs": 49.582,
+    "prepareMs": 0,
+    "guardsMs": 58.355,
+    "warnings": []
+  },
+  "baselineValue": 324531,
+  "best": {
+    "trialId": "t6",
+    "commit": "1d41b2f8dd52a9241e6d01582da9a34adfb859d1",
+    "tree": "b9492ecf092f07757fb4210802cf057e54e07a46",
+    "value": 8214
+  },
+  "confirmation": {
+    "status": "confirmed",
+    "effect": 38.50949598246895,
+    "effectCi": [
+      38.50949598246895,
+      38.50949598246895
+    ],
+    "improvedAtAll": true,
+    "baseline": 324531,
+    "best": 8214
+  },
+  "options": {
+    "allowUnderpowered": false
+  },
+  "updatedAt": "2026-11-30T16:42:10.076Z"
+}

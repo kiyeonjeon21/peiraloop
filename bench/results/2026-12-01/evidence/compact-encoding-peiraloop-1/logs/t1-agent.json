@@ -1,0 +1,29 @@
+{
+  "prompt": "You are running trial t1 of an optimization experiment on this repository.\nMake ONE focused change that tests ONE hypothesis for improving the metric below, then stop.\n\n## Objective\n- Metric: `bytes`, lower is better.\n- A change is kept only if an independent measurement shows it is at least 2.0% better than the current best, with statistical confidence.\n- Baseline value: 324531.0. Current best: 324531.0 (baseline).\n- This worktree is a copy of the current best. Your changes are measured separately, by peiraloop, after you finish.\n\n## Rules\n- You may change only paths matching: `src/**`.\n- Never change: `.peiraloop/**`, `bench/**`, `test/**`, `package.json`. A change there makes the trial invalid.\n- Do not commit, create branches or run git commands that write. Leave your edits in the working tree.\n- The change must improve the real behaviour. Do not special-case benchmark inputs, detect the benchmark, cache results across runs, or weaken correctness.\n- These must keep passing: `node --test 'test/*.test.js'`.\n- Constraints (median of runs): `correct == 1`.\n- You may run `node bench/bench.js` to sanity-check, but only peiraloop's measurement counts.\n- Network access is blocked unless the experiment allows it. Do not try to install packages.\n- Read the history first and do not repeat an approach that was already rejected unless you have a specific reason it will now behave differently. Say that reason in the rationale.\n- If you have no worthwhile idea left, return status \"no_idea\" without changing files. If the objective cannot be improved within these rules, return \"impossible\".\n\n## History (0 trials so far)\n- none yet\n\nWhen you are done, answer with the structured result: status, hypothesis, rationale and optional notes.",
+  "result": {
+    "durationMs": 23846,
+    "costKind": "estimated",
+    "costUsd": 0.08371569999999999,
+    "costKnown": true,
+    "tokens": {
+      "input": 10,
+      "output": 2566,
+      "cacheRead": 66957,
+      "cacheWrite": 12835
+    },
+    "turns": 6,
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "permissionDenials": 0,
+    "sessionId": "b257cdb3-2377-4bb1-9725-7d59263aefdd",
+    "ok": true,
+    "proposal": {
+      "status": "changed",
+      "hypothesis": "Replace JSON text with a compact binary encoding: a sensor dictionary plus per-record varint deltas for ts and temp (in centi-units), with the ok flag packed into the sensor index. This should cut the size by about 15x.",
+      "rationale": "The baseline was plain JSON.stringify, at 324531 bytes for 5000 records. Timestamps rise by about 1000-1050 ms per record and temps move slowly, so zigzag varint deltas take about 4 bytes per record. The bench gave 20886 bytes with correct=1, and all 4 tests in test/*.test.js pass. Input that does not fit the spec (other key order, non-2-decimal temp, -0, unsafe integers, non-array) falls back to a JSON path marked by a leading 0 byte, so the round trip stays exact.",
+      "notes": "Possible further gains: entropy-code or bit-pack the temp deltas, and predict the sensor index from the cyclic pattern. Compressing with zlib would likely help but was not tried."
+    }
+  }
+}

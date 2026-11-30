@@ -1,0 +1,80 @@
+{
+  "status": "confirmed",
+  "trialId": "t1",
+  "commit": "0d54845bcd302724d23bf28d79cd5c69c6bc96fc",
+  "summary": {
+    "n": 1,
+    "estimate": 1.8485538978471432,
+    "ci": [
+      1.8485538978471432,
+      1.8485538978471432
+    ],
+    "effect": 5.350629220557774,
+    "effectCi": [
+      5.350629220557774,
+      5.350629220557774
+    ],
+    "incumbent": 28.581481011591677,
+    "candidate": 4.500574670470428
+  },
+  "constraints": [
+    {
+      "metric": "workers",
+      "op": "<=",
+      "value": 2,
+      "observed": 2,
+      "ok": true
+    },
+    {
+      "metric": "dropped",
+      "op": "==",
+      "value": 0,
+      "observed": 0,
+      "ok": true
+    }
+  ],
+  "improvedAtAll": true,
+  "blocks": [
+    {
+      "i": 0,
+      "order": [
+        "a",
+        "b",
+        "b"
+      ],
+      "a": {
+        "ok": true,
+        "metrics": {
+          "p99_ms": 28.581481011591677,
+          "p50_ms": 17.56847225071533,
+          "dropped": 0,
+          "workers": 2,
+          "wall_ms": 43.247
+        },
+        "wallMs": 43.247
+      },
+      "b": {
+        "ok": true,
+        "metrics": {
+          "p99_ms": 4.500574670470428,
+          "p50_ms": 3.0345765098754782,
+          "dropped": 0,
+          "workers": 2,
+          "wall_ms": 44.646
+        },
+        "wallMs": 44.646
+      },
+      "bRepeat": {
+        "ok": true,
+        "metrics": {
+          "p99_ms": 4.500574670470428,
+          "p50_ms": 3.0345765098754782,
+          "dropped": 0,
+          "workers": 2,
+          "wall_ms": 46.387
+        },
+        "wallMs": 46.387
+      }
+    }
+  ]
+}

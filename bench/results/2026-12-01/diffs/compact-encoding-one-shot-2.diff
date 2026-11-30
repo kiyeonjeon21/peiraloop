@@ -1,0 +1,99 @@
+diff --git a/src/codec.js b/src/codec.js
+index d12ca3e..328eaa6 100644
+--- a/src/codec.js
++++ b/src/codec.js
+@@ -1,10 +1,92 @@
+ // Encode sensor readings to bytes and back. decode(encode(records)) must equal records exactly.
+ // A record is { ts: integer milliseconds, sensor: string, temp: number with at most 2 decimals, ok: boolean }.
++import zlib from 'node:zlib'
++
++const brotli = b => zlib.brotliCompressSync(b, {
++  params: {
++    [zlib.constants.BROTLI_PARAM_QUALITY]: 11,
++    [zlib.constants.BROTLI_PARAM_LGWIN]: 24,
++    [zlib.constants.BROTLI_PARAM_SIZE_HINT]: b.length,
++  },
++})
++
++function putVar(out, n) {
++  while (n >= 128) { out.push((n % 128) | 128); n = Math.floor(n / 128) }
++  out.push(n)
++}
++const zz = n => (n < 0 ? -2 * n - 1 : 2 * n)
++const unzz = n => (n % 2 ? -(n + 1) / 2 : n / 2)
++
++function tryColumnar(records) {
++  const n = records.length
++  const dict = []
++  const idx = new Map()
++  const ts = [], sn = [], tp = [], ok = []
++  let pt = 0, pc = 0
++  for (const r of records) {
++    const cents = Math.round(r.temp * 100)
++    if (!Number.isSafeInteger(r.ts) || cents / 100 !== r.temp || Object.is(r.temp, -0) ||
++      typeof r.ok !== 'boolean' || typeof r.sensor !== 'string' || Object.keys(r).length !== 4) return null
++    putVar(ts, zz(r.ts - pt)); pt = r.ts
++    let i = idx.get(r.sensor)
++    if (i === undefined) { i = dict.length; idx.set(r.sensor, i); dict.push(r.sensor) }
++    putVar(sn, i)
++    putVar(tp, zz(cents - pc)); pc = cents
++    ok.push(r.ok ? 1 : 0)
++  }
++  const bits = Buffer.alloc((n + 7) >> 3)
++  ok.forEach((v, i) => { if (v) bits[i >> 3] |= 1 << (i & 7) })
++  const head = []
++  putVar(head, n)
++  const d = Buffer.from(JSON.stringify(dict), 'utf8')
++  putVar(head, d.length)
++  putVar(head, ts.length); putVar(head, sn.length); putVar(head, tp.length)
++  return Buffer.concat([Buffer.from(head), d, Buffer.from(ts), Buffer.from(sn), Buffer.from(tp), bits])
++}
+ 
+ export function encode(records) {
+-  return Buffer.from(JSON.stringify(records), 'utf8')
++  const c = tryColumnar(records)
++  if (c) {
++    try {
++      if (JSON.stringify(decodeColumnar(c)) === JSON.stringify(records)) return Buffer.concat([Buffer.from([1]), brotli(c)])
++    } catch {}
++  }
++  return Buffer.concat([Buffer.from([0]), brotli(Buffer.from(JSON.stringify(records), 'utf8'))])
++}
++
++function decodeColumnar(b) {
++  let p = 0
++  const get = () => {
++    let n = 0, m = 1, c
++    do { c = b[p++]; n += (c & 127) * m; m *= 128 } while (c & 128)
++    return n
++  }
++  const n = get(), dl = get(), tl = get(), sl = get(), pl = get()
++  const dict = JSON.parse(b.subarray(p, p + dl).toString('utf8')); p += dl
++  let tp0 = p; p += tl
++  let sp0 = p; p += sl
++  let pp0 = p; p += pl
++  const bits = b.subarray(p)
++  const rd = (pos) => () => {
++    let v = 0, m = 1, c
++    do { c = b[pos.p++]; v += (c & 127) * m; m *= 128 } while (c & 128)
++    return v
++  }
++  const T = { p: tp0 }, S = { p: sp0 }, P = { p: pp0 }
++  const gt = rd(T), gs = rd(S), gp = rd(P)
++  const out = []
++  let ts = 0, cents = 0
++  for (let i = 0; i < n; i++) {
++    ts += unzz(gt())
++    const sensor = dict[gs()]
++    cents += unzz(gp())
++    out.push({ ts, sensor, temp: cents / 100, ok: !!(bits[i >> 3] >> (i & 7) & 1) })
++  }
++  return out
+ }
+ 
+ export function decode(buf) {
+-  return JSON.parse(Buffer.from(buf).toString('utf8'))
++  const b = Buffer.from(buf)
++  const raw = zlib.brotliDecompressSync(b.subarray(1))
++  return b[0] === 1 ? decodeColumnar(raw) : JSON.parse(raw.toString('utf8'))
+ }

@@ -1,0 +1,5 @@
+{
+  "batchSize": 64,
+  "flushMs": 20,
+  "workers": 2
+}

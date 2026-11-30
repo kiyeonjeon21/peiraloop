@@ -1,0 +1,40 @@
+{
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "failIfUnavailable": true,
+    "filesystem": {
+      "denyWrite": [
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/wordfreq-peiraloop-2/repo",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/wordfreq-peiraloop-2/peira/f61b4ba67a3a/20261201-015526-fc24/slot-a",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/wordfreq-peiraloop-2/peira/f61b4ba67a3a/20261201-015526-fc24/slot-b",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/wordfreq-peiraloop-2/peira/f61b4ba67a3a/20261201-015526-fc24/agent/.peiraloop/**",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/wordfreq-peiraloop-2/peira/f61b4ba67a3a/20261201-015526-fc24/agent/bench/**",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/wordfreq-peiraloop-2/peira/f61b4ba67a3a/20261201-015526-fc24/agent/test/**",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/wordfreq-peiraloop-2/peira/f61b4ba67a3a/20261201-015526-fc24/agent/package.json"
+      ]
+    },
+    "network": {
+      "allowedDomains": []
+    }
+  },
+  "permissions": {
+    "defaultMode": "dontAsk",
+    "allow": [
+      "Bash",
+      "Read",
+      "Glob",
+      "Grep",
+      "Edit(./**)"
+    ],
+    "deny": [
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/wordfreq-peiraloop-2/repo/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/wordfreq-peiraloop-2/peira/f61b4ba67a3a/20261201-015526-fc24/slot-a/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/wordfreq-peiraloop-2/peira/f61b4ba67a3a/20261201-015526-fc24/slot-b/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/wordfreq-peiraloop-2/peira/f61b4ba67a3a/20261201-015526-fc24/agent/.peiraloop/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/wordfreq-peiraloop-2/peira/f61b4ba67a3a/20261201-015526-fc24/agent/bench/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/wordfreq-peiraloop-2/peira/f61b4ba67a3a/20261201-015526-fc24/agent/test/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/wordfreq-peiraloop-2/peira/f61b4ba67a3a/20261201-015526-fc24/agent/package.json)"
+    ]
+  }
+}

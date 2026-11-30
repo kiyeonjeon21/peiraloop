@@ -1,0 +1,54 @@
+diff --git a/src/distance.js b/src/distance.js
+index 21f8dae..055c7bf 100644
+--- a/src/distance.js
++++ b/src/distance.js
+@@ -1,19 +1,35 @@
+-// Levenshtein edit distance between two strings, counted in UTF-16 code units:
+-// the minimum number of single-unit insertions, deletions and substitutions.
++// Levenshtein edit distance between two strings, counted in UTF-16 code units.
++let buf = new Int32Array(1024)
+ export function distance(a, b) {
+   if (a === b) return 0
+-  let prev = new Array(b.length + 1)
+-  let cur = new Array(b.length + 1)
+-  for (let j = 0; j <= b.length; j++) prev[j] = j
+-  for (let i = 1; i <= a.length; i++) {
+-    cur[0] = i
+-    for (let j = 1; j <= b.length; j++) {
+-      const cost = a[i - 1] === b[j - 1] ? 0 : 1
+-      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
++  if (a.length > b.length) { const t = a; a = b; b = t }
++  let n = a.length
++  let m = b.length
++  let s = 0
++  while (s < n && a.charCodeAt(s) === b.charCodeAt(s)) s++
++  while (n > s && a.charCodeAt(n - 1) === b.charCodeAt(m - 1)) { n--; m-- }
++  n -= s
++  m -= s
++  if (n === 0) return m
++  if (buf.length < n + 1) buf = new Int32Array((n + 1) * 2)
++  const row = buf
++  const ac = new Uint16Array(n)
++  for (let i = 0; i < n; i++) ac[i] = a.charCodeAt(s + i)
++  for (let i = 0; i <= n; i++) row[i] = i
++  for (let j = 1; j <= m; j++) {
++    const bc = b.charCodeAt(s + j - 1)
++    let diag = row[0]
++    let left = j
++    row[0] = j
++    for (let i = 1; i <= n; i++) {
++      const up = row[i]
++      let v = diag + (ac[i - 1] === bc ? 0 : 1)
++      if (up + 1 < v) v = up + 1
++      if (left + 1 < v) v = left + 1
++      row[i] = v
++      diag = up
++      left = v
+     }
+-    const t = prev
+-    prev = cur
+-    cur = t
+   }
+-  return prev[b.length]
++  return row[n]
+ }

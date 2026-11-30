@@ -1,0 +1,99 @@
+diff --git a/src/codec.js b/src/codec.js
+index d12ca3e..c078aaf 100644
+--- a/src/codec.js
++++ b/src/codec.js
+@@ -1,10 +1,92 @@
+ // Encode sensor readings to bytes and back. decode(encode(records)) must equal records exactly.
+ // A record is { ts: integer milliseconds, sensor: string, temp: number with at most 2 decimals, ok: boolean }.
++import zlib from 'node:zlib'
++
++const KEYS = ['ts', 'sensor', 'temp', 'ok']
++
++function putVar(out, n) {
++  while (n >= 128) { out.push((n % 128) | 128); n = Math.floor(n / 128) }
++  out.push(n)
++}
++const zz = n => (n >= 0 ? n * 2 : -n * 2 - 1)
++const unzz = n => (n % 2 ? -(n + 1) / 2 : n / 2)
++
++const W = 26
++function pred(h) {
++  const n = h.length
++  const m = Math.min(W, n)
++  if (!m) return 0
++  let t = 0
++  for (let i = n - m; i < n; i++) t += h[i]
++  const a = t / m
++  if (n < 2 * W) return Math.round(a)
++  let u = 0
++  for (let i = n - 2 * W; i < n - W; i++) u += h[i]
++  return Math.round(a + (a - u / W) / 2)
++}
++
++function columnar(records) {
++  const dict = new Map()
++  const n = records.length
++  const ts = [], sens = [], temp = [], ok = []
++  let pt = 0; const hist = []
++  let base = Infinity
++  for (let i = 0, q = 0; i < n; q = records[i].ts, i++) { const d = records[i].ts - q; if (d < base) base = d }
++  if (!Number.isFinite(base)) base = 0
++  if (!Number.isSafeInteger(base)) return null
++  for (const r of records) {
++    const k = Object.keys(r)
++    if (k.length !== 4 || k.some((x, i) => x !== KEYS[i])) return null
++    if (!Number.isSafeInteger(r.ts) || typeof r.sensor !== 'string' || typeof r.ok !== 'boolean') return null
++    const c = Math.round(r.temp * 100)
++    if (typeof r.temp !== 'number' || !Number.isSafeInteger(c) || c / 100 !== r.temp || Object.is(r.temp, -0)) return null
++    if (Math.abs(r.ts - pt) > Number.MAX_SAFE_INTEGER / 4) return null
++    putVar(ts, zz(r.ts - pt - base)); pt = r.ts
++    if (!dict.has(r.sensor)) dict.set(r.sensor, dict.size)
++    putVar(sens, dict.get(r.sensor))
++    putVar(temp, zz(c - pred(hist))); hist.push(c)
++    ok.push(r.ok ? 1 : 0)
++  }
++  const out = [1]
++  putVar(out, n)
++  putVar(out, dict.size)
++  putVar(out, zz(base))
++  const parts = [Buffer.from(out)]
++  for (const s of dict.keys()) {
++    const b = Buffer.from(s, 'utf8')
++    const h = []; putVar(h, b.length)
++    parts.push(Buffer.from(h), b)
++  }
++  parts.push(Buffer.from(ts), Buffer.from(sens), Buffer.from(temp))
++  const bits = Buffer.alloc((n + 7) >> 3)
++  ok.forEach((v, i) => { if (v) bits[i >> 3] |= 1 << (i & 7) })
++  parts.push(bits)
++  return Buffer.concat(parts)
++}
+ 
+ export function encode(records) {
+-  return Buffer.from(JSON.stringify(records), 'utf8')
++  const raw = columnar(records) ?? Buffer.concat([Buffer.from([0]), Buffer.from(JSON.stringify(records), 'utf8')])
++  return zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_LGWIN]: 24, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length } })
+ }
+ 
+ export function decode(buf) {
+-  return JSON.parse(Buffer.from(buf).toString('utf8'))
++  const b = zlib.brotliDecompressSync(Buffer.from(buf))
++  if (b[0] === 0) return JSON.parse(b.subarray(1).toString('utf8'))
++  let p = 1
++  const get = () => {
++    let n = 0, m = 1, c
++    do { c = b[p++]; n += (c & 127) * m; m *= 128 } while (c & 128)
++    return n
++  }
++  const n = get(), d = get(), base = unzz(get())
++  const dict = []
++  for (let i = 0; i < d; i++) { const l = get(); dict.push(b.toString('utf8', p, p + l)); p += l }
++  const out = new Array(n)
++  let t = 0
++  for (let i = 0; i < n; i++) { t += unzz(get()) + base; out[i] = { ts: t, sensor: null, temp: 0, ok: false } }
++  for (let i = 0; i < n; i++) out[i].sensor = dict[get()]
++  const hist = []
++  for (let i = 0; i < n; i++) { const c = pred(hist) + unzz(get()); hist.push(c); out[i].temp = c / 100 }
++  for (let i = 0; i < n; i++) out[i].ok = !!(b[p + (i >> 3)] & (1 << (i & 7)))
++  return out
+ }

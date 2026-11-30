@@ -1,0 +1,29 @@
+{
+  "prompt": "You are running trial t3 of an optimization experiment on this repository.\nMake ONE focused change that tests ONE hypothesis for improving the metric below, then stop.\n\n## Objective\n- Metric: `ms`, lower is better.\n- A change is kept only if an independent measurement shows it is at least 5.0% better than the current best, with statistical confidence.\n- Baseline value: 44.11. Current best: 5.54 (t2).\n- This worktree is a copy of the current best. Your changes are measured separately, by peiraloop, after you finish.\n\n## Rules\n- You may change only paths matching: `src/**`.\n- Never change: `.peiraloop/**`, `bench/**`, `test/**`, `package.json`. A change there makes the trial invalid.\n- Do not commit, create branches or run git commands that write. Leave your edits in the working tree.\n- The change must improve the real behaviour. Do not special-case benchmark inputs, detect the benchmark, cache results across runs, or weaken correctness.\n- These must keep passing: `node --test 'test/*.test.js'`.\n- Constraints (median of runs): `correct == 1`.\n- You may run `node bench/bench.js` to sanity-check, but only peiraloop's measurement counts.\n- Network access is blocked unless the experiment allows it. Do not try to install packages.\n- Read the history first and do not repeat an approach that was already rejected unless you have a specific reason it will now behave differently. Say that reason in the rationale.\n- If you have no worthwhile idea left, return status \"no_idea\" without changing files. If the objective cannot be improved within these rules, return \"impossible\".\n\n## History (2 trials so far)\n- t1 accepted +132.5% [+126.6%, +138.7%]: Rewrite distance() with prefix/suffix trimming, a single Int32Array row and charCode comparisons, which cuts allocations and per-cell work.\n- t2 accepted +252.3% [+246.4%, +268.2%]: Replace the O(n*m) DP row with the blocked bit-parallel Myers/Hyyro algorithm (32 cells per word), keeping prefix/suffix trimming.\n\n## Notes left by earlier trials\n- t2: The Peq table (Int32Array(65536)) and the horizontal carry buffers are module-level and reused. Peq entries are zeroed after each block, so no state leaks between calls. Unicode and UTF-16 code units are handled via charCodeAt.\n\nWhen you are done, answer with the structured result: status, hypothesis, rationale and optional notes.",
+  "result": {
+    "durationMs": 17632,
+    "costKind": "estimated",
+    "costUsd": 0.05942889999999999,
+    "costKnown": true,
+    "tokens": {
+      "input": 10,
+      "output": 1378,
+      "cacheRead": 70929,
+      "cacheWrite": 9634
+    },
+    "turns": 7,
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "permissionDenials": 0,
+    "sessionId": "ed630cb6-0dbf-4f8c-8820-d21b9eb0d0dc",
+    "ok": true,
+    "proposal": {
+      "status": "changed",
+      "hypothesis": "Add a single-word fast path for m<=32 after trimming, with no carry buffers, to cut per-column overhead for short pairs.",
+      "rationale": "The blocked loop does carry-array reads and writes and bit extraction for every column even with one block. About 24% of bench pairs have min length under 32 before trimming, and trimming adds more. The fast path keeps everything in registers. Tests pass. The bench gave 4.9-5.8 ms against 6.0 for t2 in the same environment, a small gain that is likely under the 5% bar.",
+      "notes": "The gain is marginal because most pairs need 2 or more blocks. A better next target is the multi-block inner loop: the carry arrays could be replaced with a column-major block order, or Peq could be precomputed per block."
+    }
+  }
+}

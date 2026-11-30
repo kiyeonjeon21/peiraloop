@@ -1,0 +1,49 @@
+diff --git a/src/wordfreq.js b/src/wordfreq.js
+index 5bff2e1..eafd367 100644
+--- a/src/wordfreq.js
++++ b/src/wordfreq.js
+@@ -2,24 +2,26 @@
+ // A word is a maximal run of the characters a-z and the apostrophe, after lowercasing.
+ // Ties are broken alphabetically. Returns [[word, count], ...].
+ export function topWords(text, k) {
+-  const words = []
+-  let cur = ''
+-  for (const ch of text) {
+-    const c = ch.toLowerCase()
+-    if (/[a-z']/.test(c)) cur += c
+-    else {
+-      if (cur) words.push(cur)
+-      cur = ''
++  const m = new Map()
++  const t = text.toLowerCase()
++  const n = t.length
++  let i = 0
++  while (i < n) {
++    let c = t.charCodeAt(i)
++    if (!((c >= 97 && c <= 122) || c === 39)) { i++; continue }
++    const st = i
++    i++
++    while (i < n) {
++      c = t.charCodeAt(i)
++      if ((c >= 97 && c <= 122) || c === 39) i++
++      else break
+     }
++    const w = t.slice(st, i)
++    const e = m.get(w)
++    if (e === undefined) m.set(w, [w, 1])
++    else e[1]++
+   }
+-  if (cur) words.push(cur)
+-
+-  const counts = []
+-  for (const w of words) {
+-    const entry = counts.find(x => x.word === w)
+-    if (entry) entry.count++
+-    else counts.push({ word: w, count: 1 })
+-  }
+-  counts.sort((a, b) => b.count - a.count || (a.word < b.word ? -1 : a.word > b.word ? 1 : 0))
+-  return counts.slice(0, k).map(x => [x.word, x.count])
++  const counts = [...m.values()]
++  counts.sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
++  return counts.slice(0, k)
+ }

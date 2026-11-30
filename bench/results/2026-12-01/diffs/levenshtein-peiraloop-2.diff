@@ -1,0 +1,153 @@
+diff --git a/src/distance.js b/src/distance.js
+index 21f8dae..dec47e7 100644
+--- a/src/distance.js
++++ b/src/distance.js
+@@ -1,19 +1,136 @@
+ // Levenshtein edit distance between two strings, counted in UTF-16 code units:
+ // the minimum number of single-unit insertions, deletions and substitutions.
++const peq = new Int32Array(65536)
++const slotOf = new Int32Array(65536)
++let tab = new Int32Array(4096)
++const pvs = new Int32Array(4096)
++const mvs = new Int32Array(4096)
++
+ export function distance(a, b) {
+   if (a === b) return 0
+-  let prev = new Array(b.length + 1)
+-  let cur = new Array(b.length + 1)
+-  for (let j = 0; j <= b.length; j++) prev[j] = j
+-  for (let i = 1; i <= a.length; i++) {
+-    cur[0] = i
+-    for (let j = 1; j <= b.length; j++) {
+-      const cost = a[i - 1] === b[j - 1] ? 0 : 1
+-      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
++  let al = a.length
++  let bl = b.length
++  // Strip common prefix and suffix.
++  let s = 0
++  while (s < al && s < bl && a.charCodeAt(s) === b.charCodeAt(s)) s++
++  while (al > s && bl > s && a.charCodeAt(al - 1) === b.charCodeAt(bl - 1)) {
++    al--
++    bl--
++  }
++  al -= s
++  bl -= s
++  if (al === 0) return bl
++  if (bl === 0) return al
++  // Keep the shorter string as the row.
++  let x = a
++  let y = b
++  let xo = s
++  let yo = s
++  if (bl > al) {
++    x = b
++    y = a
++    const t = al
++    al = bl
++    bl = t
++  }
++  if (bl > 32 * 4096) return slowRow(x, y, xo, yo, al, bl)
++  if (bl > 32) {
++    const nb = (bl + 31) >>> 5
++    let slots = 1
++    for (let j = 0; j < bl; j++) {
++      const c = y.charCodeAt(yo + j)
++      if (slotOf[c] === 0) slotOf[c] = slots++
++    }
++    if (tab.length < slots * nb) tab = new Int32Array(slots * nb * 2)
++    for (let j = 0; j < bl; j++) {
++      tab[slotOf[y.charCodeAt(yo + j)] * nb + (j >>> 5)] |= 1 << (j & 31)
++    }
++    pvs.fill(-1, 0, nb)
++    mvs.fill(0, 0, nb)
++    const lastBit = 1 << ((bl - 1) & 31)
++    const lb = nb - 1
++    let score = bl
++    for (let i = 0; i < al; i++) {
++      const base = slotOf[x.charCodeAt(xo + i)] * nb
++      let hin = 1
++      for (let b = 0; b < nb; b++) {
++        let eq = tab[base + b]
++        const pv = pvs[b]
++        const mv = mvs[b]
++        const xv = eq | mv
++        if (hin < 0) eq |= 1
++        const xh = (((eq & pv) + pv) ^ pv) | eq
++        let ph = mv | ~(xh | pv)
++        let mh = pv & xh
++        const hbit = b === lb ? lastBit : -2147483648
++        let hout = 0
++        if ((ph & hbit) !== 0) hout = 1
++        else if ((mh & hbit) !== 0) hout = -1
++        ph <<= 1
++        mh <<= 1
++        if (hin < 0) mh |= 1
++        else if (hin > 0) ph |= 1
++        pvs[b] = mh | ~(xv | ph)
++        mvs[b] = ph & xv
++        hin = hout
++      }
++      score += hin
++    }
++    for (let j = 0; j < bl; j++) slotOf[y.charCodeAt(yo + j)] = 0
++    tab.fill(0, 0, slots * nb)
++    return score
++  }
++  // Bit-parallel (Myers/Hyyro) for short rows.
++  if (bl <= 32) {
++    for (let j = 0; j < bl; j++) {
++      const c = y.charCodeAt(yo + j)
++      peq[c] |= 1 << j
++    }
++    let pv = -1
++    let mv = 0
++    let score = bl
++    const last = 1 << (bl - 1)
++    for (let i = 0; i < al; i++) {
++      const eq = peq[x.charCodeAt(xo + i)]
++      const xv = eq | mv
++      const xh = (((eq & pv) + pv) ^ pv) | eq
++      let ph = mv | ~(xh | pv)
++      let mh = pv & xh
++      if ((ph & last) !== 0) score++
++      else if ((mh & last) !== 0) score--
++      ph = (ph << 1) | 1
++      mh = mh << 1
++      pv = mh | ~(xv | ph)
++      mv = ph & xv
++    }
++    for (let j = 0; j < bl; j++) peq[y.charCodeAt(yo + j)] = 0
++    return score
++  }
++  return slowRow(x, y, xo, yo, al, bl)
++}
++
++function slowRow(x, y, xo, yo, al, bl) {
++  const row = new Int32Array(bl + 1)
++  row[0] = 0
++  const yc = new Uint16Array(bl)
++  for (let j = 0; j < bl; j++) {
++    row[j + 1] = j + 1
++    yc[j] = y.charCodeAt(yo + j)
++  }
++  for (let i = 1; i <= al; i++) {
++    const xc = x.charCodeAt(xo + i - 1)
++    let diag = row[0]
++    let left = i
++    row[0] = i
++    for (let j = 1; j <= bl; j++) {
++      const up = row[j]
++      let v = diag + (xc === yc[j - 1] ? 0 : 1)
++      if (up + 1 < v) v = up + 1
++      if (left + 1 < v) v = left + 1
++      row[j] = v
++      left = v
++      diag = up
+     }
+-    const t = prev
+-    prev = cur
+-    cur = t
+   }
+-  return prev[b.length]
++  return row[bl]
+ }

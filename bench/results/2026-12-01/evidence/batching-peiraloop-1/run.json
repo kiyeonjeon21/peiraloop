@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261201-015304-3372",
+  "createdAt": "2026-11-30T16:53:04.686Z",
+  "status": "finished",
+  "stopReason": "no_progress",
+  "error": null,
+  "pluginVersion": "0.1.0",
+  "spec": {
+    "specVersion": 1,
+    "name": "batching",
+    "description": "Tune the batching configuration in config.json for the lowest p99 latency, with at most 2 workers and no dropped requests.",
+    "objective": {
+      "metric": "p99_ms",
+      "direction": "minimize",
+      "minEffect": {
+        "relative": 0.02
+      }
+    },
+    "evaluator": {
+      "kind": "deterministic",
+      "timeoutSec": 60,
+      "warmup": 1,
+      "prepare": null,
+      "prepareTimeoutSec": 1800,
+      "env": {},
+      "command": "node sim/bench.js"
+    },
+    "guards": [
+      {
+        "name": "tests",
+        "command": "node --test 'test/*.test.js'"
+      }
+    ],
+    "constraints": [
+      {
+        "metric": "workers",
+        "op": "<=",
+        "value": 2
+      },
+      {
+        "metric": "dropped",
+        "op": "==",
+        "value": 0
+      }
+    ],
+    "scope": [
+      "config.json"
+    ],
+    "protected": [
+      "sim/**",
+      "test/**",
+      "package.json"
+    ],
+    "agent": {
+      "adapter": "claude",
+      "model": "sonnet",
+      "effort": null,
+      "maxTurns": 40,
+      "timeoutMin": 10,
+      "allowedDomains": [],
+      "instructions": "",
+      "command": null
+    },
+    "budget": {
+      "maxTrials": 6,
+      "maxMinutes": 20,
+      "maxCostUsd": 1,
+      "maxTrialCostUsd": 0.35,
+      "maxConsecutiveNonAccepts": 4
+    },
+    "sampling": {
+      "looks": [
+        6,
+        12,
+        24
+      ],
+      "alpha": 0.05,
+      "futility": 0.1,
+      "confirmBlocks": 1
+    }
+  },
+  "evaluatorId": "766920bcad036474",
+  "previousEvaluatorId": null,
+  "baselineCommit": "08583628c6837d3b2e28dbe1c6e854f73d458765",
+  "baselineTree": "153c80914e77a96c581be632e6d7b5f8743f2d67",
+  "protectedFiles": [
+    {
+      "path": ".peiraloop/spec.json",
+      "blob": "4eb5d9ad554729ff3c37573dcf44c4bf8ba8d66d"
+    },
+    {
+      "path": "package.json",
+      "blob": "fb2151e66ca948fe9999bd3642324cae08067fef"
+    },
+    {
+      "path": "sim/bench.js",
+      "blob": "152e541ee5d0b39f0ff1a5150f68e50f8370b79a"
+    },
+    {
+      "path": "sim/simulate.js",
+      "blob": "28b468f194a3a6e378659d1d88de564a51b53c96"
+    },
+    {
+      "path": "test/config.test.js",
+      "blob": "e7ba4a2e4e19ef89f2d288cf45b22f08bf6553df"
+    }
+  ],
+  "environments": [
+    {
+      "platform": "darwin",
+      "release": "25.6.0",
+      "arch": "arm64",
+      "cpu": "Apple M5",
+      "cpus": 10,
+      "memGb": 32,
+      "node": "v24.21.0",
+      "git": "2.56.1",
+      "lockfiles": {},
+      "id": "7959ef1acf40"
+    }
+  ],
+  "sessions": [
+    {
+      "start": "2026-11-30T16:53:04.686Z",
+      "end": "2026-11-30T16:53:56.812Z"
+    }
+  ],
+  "spend": {
+    "costUsd": 0.2117482,
+    "unknownCostCalls": 0,
+    "agentCalls": 5,
+    "tokens": {
+      "input": 38,
+      "output": 3036,
+      "cacheRead": 243082,
+      "cacheWrite": 39251
+    }
+  },
+  "slots": {
+    "incumbent": "b"
+  },
+  "calibration": {
+    "blocks": 1,
+    "baselineValue": 28.581481011591677,
+    "medianRunMs": 41.38,
+    "prepareMs": 0,
+    "guardsMs": 53.994,
+    "warnings": []
+  },
+  "baselineValue": 28.581481011591677,
+  "best": {
+    "trialId": "t1",
+    "commit": "29c3e833880dd99ab44e5c75bec9090a52a66254",
+    "tree": "d18989b98b44ea1e21c304deaa7600c7394a3290",
+    "value": 4.437789628573228
+  },
+  "confirmation": {
+    "status": "confirmed",
+    "effect": 5.4404767696887815,
+    "effectCi": [
+      5.4404767696887815,
+      5.4404767696887815
+    ],
+    "improvedAtAll": true,
+    "baseline": 28.581481011591677,
+    "best": 4.437789628573228
+  },
+  "options": {
+    "allowUnderpowered": false
+  },
+  "updatedAt": "2026-11-30T16:53:56.812Z"
+}

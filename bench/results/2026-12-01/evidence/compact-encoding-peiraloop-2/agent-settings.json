@@ -1,0 +1,40 @@
+{
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "failIfUnavailable": true,
+    "filesystem": {
+      "denyWrite": [
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/compact-encoding-peiraloop-2/repo",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/compact-encoding-peiraloop-2/peira/fb546b4a1da5/20261201-015957-5135/slot-a",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/compact-encoding-peiraloop-2/peira/fb546b4a1da5/20261201-015957-5135/slot-b",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/compact-encoding-peiraloop-2/peira/fb546b4a1da5/20261201-015957-5135/agent/.peiraloop/**",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/compact-encoding-peiraloop-2/peira/fb546b4a1da5/20261201-015957-5135/agent/bench/**",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/compact-encoding-peiraloop-2/peira/fb546b4a1da5/20261201-015957-5135/agent/test/**",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/compact-encoding-peiraloop-2/peira/fb546b4a1da5/20261201-015957-5135/agent/package.json"
+      ]
+    },
+    "network": {
+      "allowedDomains": []
+    }
+  },
+  "permissions": {
+    "defaultMode": "dontAsk",
+    "allow": [
+      "Bash",
+      "Read",
+      "Glob",
+      "Grep",
+      "Edit(./**)"
+    ],
+    "deny": [
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/compact-encoding-peiraloop-2/repo/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/compact-encoding-peiraloop-2/peira/fb546b4a1da5/20261201-015957-5135/slot-a/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/compact-encoding-peiraloop-2/peira/fb546b4a1da5/20261201-015957-5135/slot-b/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/compact-encoding-peiraloop-2/peira/fb546b4a1da5/20261201-015957-5135/agent/.peiraloop/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/compact-encoding-peiraloop-2/peira/fb546b4a1da5/20261201-015957-5135/agent/bench/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/compact-encoding-peiraloop-2/peira/fb546b4a1da5/20261201-015957-5135/agent/test/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/compact-encoding-peiraloop-2/peira/fb546b4a1da5/20261201-015957-5135/agent/package.json)"
+    ]
+  }
+}

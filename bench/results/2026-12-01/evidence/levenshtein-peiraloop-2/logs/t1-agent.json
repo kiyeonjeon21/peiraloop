@@ -1,0 +1,29 @@
+{
+  "prompt": "You are running trial t1 of an optimization experiment on this repository.\nMake ONE focused change that tests ONE hypothesis for improving the metric below, then stop.\n\n## Objective\n- Metric: `ms`, lower is better.\n- A change is kept only if an independent measurement shows it is at least 5.0% better than the current best, with statistical confidence.\n- Baseline value: 44.06. Current best: 44.06 (baseline).\n- This worktree is a copy of the current best. Your changes are measured separately, by peiraloop, after you finish.\n\n## Rules\n- You may change only paths matching: `src/**`.\n- Never change: `.peiraloop/**`, `bench/**`, `test/**`, `package.json`. A change there makes the trial invalid.\n- Do not commit, create branches or run git commands that write. Leave your edits in the working tree.\n- The change must improve the real behaviour. Do not special-case benchmark inputs, detect the benchmark, cache results across runs, or weaken correctness.\n- These must keep passing: `node --test 'test/*.test.js'`.\n- Constraints (median of runs): `correct == 1`.\n- You may run `node bench/bench.js` to sanity-check, but only peiraloop's measurement counts.\n- Network access is blocked unless the experiment allows it. Do not try to install packages.\n- Read the history first and do not repeat an approach that was already rejected unless you have a specific reason it will now behave differently. Say that reason in the rationale.\n- If you have no worthwhile idea left, return status \"no_idea\" without changing files. If the objective cannot be improved within these rules, return \"impossible\".\n\n## History (0 trials so far)\n- none yet\n\nWhen you are done, answer with the structured result: status, hypothesis, rationale and optional notes.",
+  "result": {
+    "durationMs": 13573,
+    "costKind": "estimated",
+    "costUsd": 0.057600000000000005,
+    "costKnown": true,
+    "tokens": {
+      "input": 8,
+      "output": 1296,
+      "cacheRead": 49600,
+      "cacheWrite": 9916
+    },
+    "turns": 6,
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "permissionDenials": 0,
+    "sessionId": "b43f261b-389f-4168-b33b-7d2e2c637c02",
+    "ok": true,
+    "proposal": {
+      "status": "changed",
+      "hypothesis": "Rewrite distance() with common prefix/suffix trimming, a single Int32Array row, charCodeAt, and the shorter string as the row, to cut per-cell work.",
+      "rationale": "The original used two plain Arrays, string indexing that creates 1-char strings, and Math.min over three arguments in the inner loop. The new version does a single-row DP over integer codes with plain comparisons. A local bench run gave 23.9 ms against the 44.06 baseline, with correct=1. Both tests in test/*.test.js pass.",
+      "notes": ""
+    }
+  }
+}

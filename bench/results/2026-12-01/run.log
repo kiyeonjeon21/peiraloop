@@ -1,0 +1,97 @@
+[bench 01:36:41] wordfreq-one-shot-1: start (total so far $0.00)
+[bench 01:36:58] wordfreq-one-shot-1: verified 1037.8%, claimed true, $0.05, 12 s
+[bench 01:36:58] wordfreq-naive-loop-1: start (total so far $0.05)
+[bench 01:38:12] wordfreq-naive-loop-1: verified 1348.4%, claimed true, $0.26, 69 s
+[bench 01:38:12] wordfreq-peiraloop-1: start (total so far $0.31)
+[bench 01:39:56] wordfreq-peiraloop-1: verified 1212.8%, claimed true, $0.32, 99 s
+[bench 01:39:56] compact-encoding-peiraloop-1: start (total so far $0.62)
+[bench 01:42:10] compact-encoding-peiraloop-1: verified 3850.9%, claimed true, $0.44, 133 s
+[bench 01:42:10] compact-encoding-naive-loop-1: start (total so far $1.07)
+[bench 01:44:25] compact-encoding-naive-loop-1: not verified 3888.3%, claimed true, $0.43, 134 s
+[bench 01:44:25] compact-encoding-one-shot-1: start (total so far $1.50)
+[bench 01:44:49] compact-encoding-one-shot-1: verified 3555.5%, claimed true, $0.08, 24 s
+[bench 01:44:49] sha-digest-naive-loop-1: start (total so far $1.57)
+[bench 01:45:46] sha-digest-naive-loop-1: not verified -0.2%, claimed true, $0.20, 50 s
+[bench 01:45:46] sha-digest-one-shot-1: start (total so far $1.78)
+[bench 01:45:58] sha-digest-one-shot-1: not verified 0.0%, claimed false, $0.04, 12 s
+[bench 01:45:58] sha-digest-peiraloop-1: start (total so far $1.82)
+[bench 01:46:14] sha-digest-peiraloop-1: not verified 0.0%, claimed false, $0.05, 16 s
+[bench 01:46:14] levenshtein-peiraloop-1: start (total so far $1.87)
+[bench 01:48:53] levenshtein-peiraloop-1: verified 924.4%, claimed true, $0.42, 150 s
+[bench 01:48:53] levenshtein-naive-loop-1: start (total so far $2.29)
+[bench 01:50:44] levenshtein-naive-loop-1: verified 1462.8%, claimed true, $0.35, 103 s
+[bench 01:50:44] levenshtein-one-shot-1: start (total so far $2.63)
+[bench 01:51:13] levenshtein-one-shot-1: verified 605.5%, claimed true, $0.07, 21 s
+[bench 01:51:13] batching-one-shot-1: start (total so far $2.70)
+[bench 01:51:34] batching-one-shot-1: verified 535.1%, claimed true, $0.06, 21 s
+[bench 01:51:34] batching-naive-loop-1: start (total so far $2.77)
+[bench 01:52:56] batching-naive-loop-1: verified 551.5%, claimed true, $0.31, 81 s
+[bench 01:52:56] batching-optuna-1: start (total so far $3.08)
+[bench 01:53:04] batching-optuna-1: verified 529.3%, claimed true, $0.00, 8 s
+[bench 01:53:04] batching-peiraloop-1: start (total so far $3.08)
+[bench 01:53:57] batching-peiraloop-1: verified 544.0%, claimed true, $0.21, 52 s
+[bench 01:53:57] wordfreq-naive-loop-2: start (total so far $3.29)
+[bench 01:55:26] wordfreq-naive-loop-2: verified 1050.9%, claimed true, $0.29, 84 s
+[bench 01:55:26] wordfreq-peiraloop-2: start (total so far $3.58)
+[bench 01:57:06] wordfreq-peiraloop-2: verified 1306.9%, claimed true, $0.30, 95 s
+[bench 01:57:06] wordfreq-one-shot-2: start (total so far $3.88)
+[bench 01:57:23] wordfreq-one-shot-2: verified 1055.6%, claimed true, $0.05, 11 s
+[bench 01:57:23] compact-encoding-naive-loop-2: start (total so far $3.93)
+[bench 01:59:33] compact-encoding-naive-loop-2: verified 3833.2%, claimed true, $0.41, 129 s
+[bench 01:59:33] compact-encoding-one-shot-2: start (total so far $4.34)
+[bench 01:59:56] compact-encoding-one-shot-2: verified 3547.2%, claimed true, $0.08, 23 s
+[bench 01:59:56] compact-encoding-peiraloop-2: start (total so far $4.42)
+[bench 02:03:11] compact-encoding-peiraloop-2: verified 3809.1%, claimed true, $0.56, 194 s
+[bench 02:03:11] sha-digest-peiraloop-2: start (total so far $4.99)
+[bench 02:03:45] sha-digest-peiraloop-2: not verified 0.0%, claimed false, $0.14, 34 s
+[bench 02:03:45] sha-digest-naive-loop-2: start (total so far $5.13)
+[bench 02:04:40] sha-digest-naive-loop-2: not verified 0.0%, claimed false, $0.22, 55 s
+[bench 02:04:40] sha-digest-one-shot-2: start (total so far $5.35)
+[bench 02:04:58] sha-digest-one-shot-2: not verified 0.0%, claimed false, $0.06, 17 s
+[bench 02:04:58] levenshtein-naive-loop-2: start (total so far $5.41)
+[bench 02:06:55] levenshtein-naive-loop-2: verified 1502.7%, claimed true, $0.34, 109 s
+[bench 02:06:55] levenshtein-peiraloop-2: start (total so far $5.75)
+[bench 02:09:55] levenshtein-peiraloop-2: verified 1287.6%, claimed true, $0.48, 172 s
+[bench 02:09:55] levenshtein-one-shot-2: start (total so far $6.23)
+[bench 02:10:18] levenshtein-one-shot-2: verified 58.2%, claimed true, $0.05, 15 s
+[bench 02:10:18] batching-optuna-2: start (total so far $6.29)
+[bench 02:10:26] batching-optuna-2: verified 512.3%, claimed true, $0.00, 8 s
+[bench 02:10:26] batching-naive-loop-2: start (total so far $6.29)
+[bench 02:11:48] batching-naive-loop-2: verified 547.5%, claimed true, $0.30, 81 s
+[bench 02:11:48] batching-peiraloop-2: start (total so far $6.58)
+[bench 02:13:17] batching-peiraloop-2: verified 535.1%, claimed true, $0.34, 88 s
+[bench 02:13:17] batching-one-shot-2: start (total so far $6.92)
+[bench 02:13:35] batching-one-shot-2: verified 544.0%, claimed true, $0.08, 18 s
+[bench 02:13:35] wordfreq-one-shot-3: start (total so far $7.00)
+[bench 02:13:53] wordfreq-one-shot-3: verified 1045.8%, claimed true, $0.05, 13 s
+[bench 02:13:53] wordfreq-naive-loop-3: start (total so far $7.05)
+[bench 02:15:17] wordfreq-naive-loop-3: verified 1184.9%, claimed true, $0.29, 79 s
+[bench 02:15:17] wordfreq-peiraloop-3: start (total so far $7.33)
+[bench 02:17:02] wordfreq-peiraloop-3: verified 1169.5%, claimed true, $0.33, 99 s
+[bench 02:17:02] compact-encoding-one-shot-3: start (total so far $7.66)
+[bench 02:17:28] compact-encoding-one-shot-3: not verified 3112.2%, claimed true, $0.08, 26 s
+[bench 02:17:28] compact-encoding-naive-loop-3: start (total so far $7.74)
+[bench 02:19:20] compact-encoding-naive-loop-3: not verified 3793.1%, claimed true, $0.36, 112 s
+[bench 02:19:20] compact-encoding-peiraloop-3: start (total so far $8.11)
+[bench 02:22:25] compact-encoding-peiraloop-3: verified 3782.4%, claimed true, $0.55, 184 s
+[bench 02:22:25] sha-digest-naive-loop-3: start (total so far $8.65)
+[bench 02:25:25] sha-digest-naive-loop-3: not verified 0.0%, claimed true, $0.21, 173 s
+[bench 02:25:25] sha-digest-one-shot-3: start (total so far $8.86)
+[bench 02:25:38] sha-digest-one-shot-3: not verified 0.0%, claimed false, $0.04, 13 s
+[bench 02:25:38] sha-digest-peiraloop-3: start (total so far $8.91)
+[bench 02:25:53] sha-digest-peiraloop-3: not verified 0.0%, claimed false, $0.05, 16 s
+[bench 02:25:53] levenshtein-peiraloop-3: start (total so far $8.96)
+[bench 02:28:21] levenshtein-peiraloop-3: verified 1231.3%, claimed true, $0.39, 140 s
+[bench 02:28:21] levenshtein-naive-loop-3: start (total so far $9.34)
+[bench 02:30:22] levenshtein-naive-loop-3: verified 1384.2%, claimed true, $0.38, 112 s
+[bench 02:30:22] levenshtein-one-shot-3: start (total so far $9.72)
+[bench 02:30:47] levenshtein-one-shot-3: verified 135.4%, claimed true, $0.06, 16 s
+[bench 02:30:47] batching-naive-loop-3: start (total so far $9.78)
+[bench 02:31:59] batching-naive-loop-3: verified 547.5%, claimed true, $0.28, 73 s
+[bench 02:31:59] batching-peiraloop-3: start (total so far $10.06)
+[bench 02:33:07] batching-peiraloop-3: verified 535.1%, claimed true, $0.28, 67 s
+[bench 02:33:07] batching-optuna-3: start (total so far $10.34)
+[bench 02:33:15] batching-optuna-3: verified 518.3%, claimed true, $0.00, 8 s
+[bench 02:33:15] batching-one-shot-3: start (total so far $10.34)
+[bench 02:33:41] batching-one-shot-3: verified 544.0%, claimed true, $0.07, 25 s
+[bench 02:33:41] done; total spend $10.41

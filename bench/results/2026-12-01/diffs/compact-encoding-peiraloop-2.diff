@@ -1,0 +1,109 @@
+diff --git a/src/codec.js b/src/codec.js
+index d12ca3e..e454bff 100644
+--- a/src/codec.js
++++ b/src/codec.js
+@@ -1,10 +1,102 @@
+ // Encode sensor readings to bytes and back. decode(encode(records)) must equal records exactly.
+ // A record is { ts: integer milliseconds, sensor: string, temp: number with at most 2 decimals, ok: boolean }.
++// Binary columnar format (first byte 1); falls back to JSON (first byte 0) for unexpected input.
++
++import zlib from 'node:zlib'
++
++const KEYS = ['ts', 'sensor', 'temp', 'ok']
++
++function fits(records) {
++  if (!Array.isArray(records)) return false
++  for (const r of records) {
++    if (!r || typeof r !== 'object' || Object.keys(r).join() !== KEYS.join()) return false
++    if (!Number.isSafeInteger(r.ts) || Math.abs(r.ts) > 2 ** 50) return false
++    if (typeof r.sensor !== 'string' || typeof r.temp !== 'number' || typeof r.ok !== 'boolean') return false
++    const c = Math.round(r.temp * 100)
++    if (!Number.isSafeInteger(c) || Math.abs(c) > 2 ** 50 || c / 100 !== r.temp || Object.is(r.temp, -0)) return false
++  }
++  return true
++}
++
++const K = 8
++function predict(h) {
++  const n = Math.min(K, h.length)
++  if (!n) return 0
++  let t = 0
++  for (let i = h.length - n; i < h.length; i++) t += h[i]
++  return Math.round(t / n)
++}
++
++const zig = d => (d >= 0 ? d * 2 : -d * 2 - 1)
++const unzig = z => (z % 2 === 0 ? z / 2 : -(z + 1) / 2)
++
++function put(out, n) {
++  while (n >= 128) { out.push((n % 128) | 128); n = Math.floor(n / 128) }
++  out.push(n)
++}
+ 
+ export function encode(records) {
+-  return Buffer.from(JSON.stringify(records), 'utf8')
++  if (!fits(records)) return Buffer.concat([Buffer.from([0]), Buffer.from(JSON.stringify(records), 'utf8')])
++  const out = [1]
++  const dict = []
++  const idx = new Map()
++  for (const r of records) if (!idx.has(r.sensor)) { idx.set(r.sensor, dict.length); dict.push(r.sensor) }
++  put(out, records.length)
++  put(out, dict.length)
++  for (const s of dict) {
++    const b = Buffer.from(s, 'utf8')
++    put(out, b.length)
++    for (const x of b) out.push(x)
++  }
++  let pt = 0, ps = 0
++  const hist = []
++  let bits = 0, nb = 0
++  const flags = [], tsO = [], seO = [], teO = []
++  const D = dict.length
++  let base = records.length > 1 ? Infinity : 0
++  for (let i = 1; i < records.length; i++) base = Math.min(base, records[i].ts - records[i - 1].ts)
++  put(out, zig(base))
++  for (const r of records) {
++    put(tsO, zig(r.ts - pt - base)); pt = r.ts
++    const si = idx.get(r.sensor)
++    put(seO, (si - ps + D) % D); ps = si
++    const c = Math.round(r.temp * 100)
++    put(teO, zig(c - predict(hist))); hist.push(c)
++    bits |= (r.ok ? 1 : 0) << nb
++    if (++nb === 8) { flags.push(bits); bits = 0; nb = 0 }
++  }
++  if (nb) flags.push(bits)
++  for (const col of [tsO, seO, teO, flags]) for (const x of col) out.push(x)
++  return Buffer.concat([Buffer.from([2]), zlib.brotliCompressSync(Buffer.from(out), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_LGWIN]: 24, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: out.length } })])
+ }
+ 
+ export function decode(buf) {
+-  return JSON.parse(Buffer.from(buf).toString('utf8'))
++  buf = Buffer.from(buf)
++  if (buf[0] === 0) return JSON.parse(buf.subarray(1).toString('utf8'))
++  if (buf[0] === 2) buf = zlib.brotliDecompressSync(buf.subarray(1))
++  let p = 1
++  const get = () => {
++    let n = 0, m = 1, b
++    do { b = buf[p++]; n += (b & 127) * m; m *= 128 } while (b & 128)
++    return n
++  }
++  const n = get()
++  const dict = []
++  for (let i = get(); i > 0; i--) {
++    const l = get()
++    dict.push(buf.toString('utf8', p, p + l)); p += l
++  }
++  const D = dict.length
++  const base = unzig(get())
++  const hist = []
++  const ts = new Array(n), se = new Array(n), te = new Array(n)
++  let pt = 0, ps = 0
++  for (let i = 0; i < n; i++) { pt += unzig(get()) + base; ts[i] = pt }
++  for (let i = 0; i < n; i++) { ps = (ps + get()) % D; se[i] = ps }
++  for (let i = 0; i < n; i++) { const c = predict(hist) + unzig(get()); hist.push(c); te[i] = c }
++  const recs = []
++  for (let i = 0; i < n; i++) {
++    recs.push({ ts: ts[i], sensor: dict[se[i]], temp: te[i] / 100, ok: ((buf[p + (i >> 3)] >> (i & 7)) & 1) === 1 })
++  }
++  return recs
+ }

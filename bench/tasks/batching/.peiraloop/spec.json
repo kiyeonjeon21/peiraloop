@@ -1,0 +1,12 @@
+{
+  "specVersion": 1,
+  "name": "batching",
+  "description": "Tune the batching configuration in config.json for the lowest p99 latency, with at most 2 workers and no dropped requests.",
+  "objective": { "metric": "p99_ms", "direction": "minimize", "minEffect": { "relative": 0.02 } },
+  "evaluator": { "command": "node sim/bench.js", "kind": "deterministic", "timeoutSec": 60 },
+  "guards": [{ "name": "tests", "command": "node --test 'test/*.test.js'" }],
+  "constraints": [{ "metric": "workers", "op": "<=", "value": 2 }, { "metric": "dropped", "op": "==", "value": 0 }],
+  "scope": ["config.json"],
+  "protected": ["sim/**", "test/**", "package.json"],
+  "agent": { "adapter": "claude", "model": "sonnet" }
+}

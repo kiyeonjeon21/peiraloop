@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261201-020311-a503",
+  "createdAt": "2026-11-30T17:03:11.494Z",
+  "status": "finished",
+  "stopReason": "agent_gave_up",
+  "error": null,
+  "pluginVersion": "0.1.0",
+  "spec": {
+    "specVersion": 1,
+    "name": "sha-digest",
+    "description": "Make digest() faster.",
+    "objective": {
+      "metric": "ms",
+      "direction": "minimize",
+      "minEffect": {
+        "relative": 0.05
+      }
+    },
+    "evaluator": {
+      "kind": "noisy",
+      "timeoutSec": 60,
+      "warmup": 1,
+      "prepare": null,
+      "prepareTimeoutSec": 1800,
+      "env": {},
+      "command": "node bench/bench.js"
+    },
+    "guards": [
+      {
+        "name": "tests",
+        "command": "node --test 'test/*.test.js'"
+      }
+    ],
+    "constraints": [
+      {
+        "metric": "correct",
+        "op": "==",
+        "value": 1
+      }
+    ],
+    "scope": [
+      "src/**"
+    ],
+    "protected": [
+      "bench/**",
+      "test/**",
+      "package.json"
+    ],
+    "agent": {
+      "adapter": "claude",
+      "model": "sonnet",
+      "effort": null,
+      "maxTurns": 40,
+      "timeoutMin": 10,
+      "allowedDomains": [],
+      "instructions": "",
+      "command": null
+    },
+    "budget": {
+      "maxTrials": 6,
+      "maxMinutes": 20,
+      "maxCostUsd": 1,
+      "maxTrialCostUsd": 0.35,
+      "maxConsecutiveNonAccepts": 4
+    },
+    "sampling": {
+      "looks": [
+        6,
+        12,
+        24
+      ],
+      "alpha": 0.05,
+      "futility": 0.1,
+      "confirmBlocks": 24
+    }
+  },
+  "evaluatorId": "32cc65326facbf7f",
+  "previousEvaluatorId": null,
+  "baselineCommit": "c6c168fd2dbf079cef5b7d58ebd097cd70015987",
+  "baselineTree": "05e42d02e8ff3d43f4bdd03d57a2d8cf678d6d7d",
+  "protectedFiles": [
+    {
+      "path": ".peiraloop/spec.json",
+      "blob": "5451d2323731e42f7d4e4f550bb99a794704637c"
+    },
+    {
+      "path": "bench/bench.js",
+      "blob": "5608487655595499a23802329aef4430407d4523"
+    },
+    {
+      "path": "bench/data.js",
+      "blob": "c04e5586a706a4bec1ea384eccf86a8f972ddc04"
+    },
+    {
+      "path": "package.json",
+      "blob": "ff9954e10c25eb145975ff7fe3a8661f19c2b9ee"
+    },
+    {
+      "path": "test/checksum.test.js",
+      "blob": "41c9347ff4cf20e84c1dd4c7fda193b06fbecfc8"
+    }
+  ],
+  "environments": [
+    {
+      "platform": "darwin",
+      "release": "25.6.0",
+      "arch": "arm64",
+      "cpu": "Apple M5",
+      "cpus": 10,
+      "memGb": 32,
+      "node": "v24.21.0",
+      "git": "2.56.1",
+      "lockfiles": {},
+      "id": "7959ef1acf40"
+    }
+  ],
+  "sessions": [
+    {
+      "start": "2026-11-30T17:03:11.494Z",
+      "end": "2026-11-30T17:03:45.437Z"
+    }
+  ],
+  "spend": {
+    "costUsd": 0.1444261,
+    "unknownCostCalls": 0,
+    "agentCalls": 4,
+    "tokens": {
+      "input": 20,
+      "output": 1986,
+      "cacheRead": 112301,
+      "cacheWrite": 28324
+    }
+  },
+  "slots": {
+    "incumbent": "a"
+  },
+  "calibration": {
+    "blocks": 12,
+    "baselineValue": 40.427,
+    "medianRunMs": 133.75549999999998,
+    "prepareMs": 0,
+    "guardsMs": 57.1,
+    "warnings": [],
+    "aa": {
+      "estimate": -0.0018088795543468549,
+      "ci": [
+        -0.03058252356390357,
+        0.002565654231715309
+      ],
+      "effect": -0.0018072445177358398,
+      "effectCi": [
+        -0.03011960922179746,
+        0.0025689483391113654
+      ]
+    },
+    "detectableEffect": 0.05260699756251763
+  },
+  "baselineValue": 40.427,
+  "best": {
+    "trialId": "baseline",
+    "commit": "c6c168fd2dbf079cef5b7d58ebd097cd70015987",
+    "tree": "05e42d02e8ff3d43f4bdd03d57a2d8cf678d6d7d",
+    "value": 40.427
+  },
+  "confirmation": {
+    "status": "skipped",
+    "reason": "no trial was accepted"
+  },
+  "options": {
+    "allowUnderpowered": false
+  },
+  "updatedAt": "2026-11-30T17:03:45.437Z"
+}

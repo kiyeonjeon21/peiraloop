@@ -1,0 +1,25 @@
+{
+  "limits": {
+    "maxTrials": 6,
+    "maxMinutes": 20,
+    "maxCostUsd": 1,
+    "maxTrialCostUsd": 0.35,
+    "maxConsecutiveNonAccepts": 4
+  },
+  "agent": {
+    "adapter": "claude",
+    "model": "sonnet",
+    "maxTurns": 40,
+    "timeoutMin": 10
+  },
+  "tasks": [
+    "wordfreq",
+    "compact-encoding",
+    "sha-digest",
+    "levenshtein",
+    "batching"
+  ],
+  "reps": 3,
+  "node": "v24.21.0",
+  "startedAt": "2026-11-30T16:36:41.229Z"
+}

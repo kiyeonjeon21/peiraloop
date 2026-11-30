@@ -1,0 +1,40 @@
+{
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "failIfUnavailable": true,
+    "filesystem": {
+      "denyWrite": [
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/sha-digest-peiraloop-2/repo",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/sha-digest-peiraloop-2/peira/3808ace55f6a/20261201-020311-a503/slot-a",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/sha-digest-peiraloop-2/peira/3808ace55f6a/20261201-020311-a503/slot-b",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/sha-digest-peiraloop-2/peira/3808ace55f6a/20261201-020311-a503/agent/.peiraloop/**",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/sha-digest-peiraloop-2/peira/3808ace55f6a/20261201-020311-a503/agent/bench/**",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/sha-digest-peiraloop-2/peira/3808ace55f6a/20261201-020311-a503/agent/test/**",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/sha-digest-peiraloop-2/peira/3808ace55f6a/20261201-020311-a503/agent/package.json"
+      ]
+    },
+    "network": {
+      "allowedDomains": []
+    }
+  },
+  "permissions": {
+    "defaultMode": "dontAsk",
+    "allow": [
+      "Bash",
+      "Read",
+      "Glob",
+      "Grep",
+      "Edit(./**)"
+    ],
+    "deny": [
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/sha-digest-peiraloop-2/repo/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/sha-digest-peiraloop-2/peira/3808ace55f6a/20261201-020311-a503/slot-a/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/sha-digest-peiraloop-2/peira/3808ace55f6a/20261201-020311-a503/slot-b/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/sha-digest-peiraloop-2/peira/3808ace55f6a/20261201-020311-a503/agent/.peiraloop/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/sha-digest-peiraloop-2/peira/3808ace55f6a/20261201-020311-a503/agent/bench/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/sha-digest-peiraloop-2/peira/3808ace55f6a/20261201-020311-a503/agent/test/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/sha-digest-peiraloop-2/peira/3808ace55f6a/20261201-020311-a503/agent/package.json)"
+    ]
+  }
+}

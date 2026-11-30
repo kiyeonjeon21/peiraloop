@@ -1,0 +1,102 @@
+diff --git a/src/distance.js b/src/distance.js
+index 21f8dae..8cd69d0 100644
+--- a/src/distance.js
++++ b/src/distance.js
+@@ -2,18 +2,85 @@
+ // the minimum number of single-unit insertions, deletions and substitutions.
+ export function distance(a, b) {
+   if (a === b) return 0
+-  let prev = new Array(b.length + 1)
+-  let cur = new Array(b.length + 1)
+-  for (let j = 0; j <= b.length; j++) prev[j] = j
+-  for (let i = 1; i <= a.length; i++) {
+-    cur[0] = i
+-    for (let j = 1; j <= b.length; j++) {
+-      const cost = a[i - 1] === b[j - 1] ? 0 : 1
+-      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
++  let al = a.length
++  let bl = b.length
++  // strip common prefix and suffix
++  let s = 0
++  while (s < al && s < bl && a.charCodeAt(s) === b.charCodeAt(s)) s++
++  while (al > s && bl > s && a.charCodeAt(al - 1) === b.charCodeAt(bl - 1)) {
++    al--
++    bl--
++  }
++  al -= s
++  bl -= s
++  if (al === 0) return bl
++  if (bl === 0) return al
++  // make b the shorter string for the row
++  let x = a
++  let y = b
++  let xl = al
++  let yl = bl
++  if (bl > al) {
++    x = b
++    y = a
++    xl = bl
++    yl = al
++  }
++  // Hyyro blocked bit-parallel Levenshtein; pattern = y (shorter), text = x.
++  const m = yl
++  const nb = (m + 31) >>> 5
++  let slots = 0
++  for (let j = 0; j < m; j++) {
++    const ch = y.charCodeAt(s + j)
++    let sl = SLOT[ch]
++    if (sl === 0) {
++      sl = ++slots
++      SLOT[ch] = sl
++      if ((sl + 1) * nb > PEQ.length) PEQ = new Int32Array((sl + 1) * nb * 2)
++      for (let k = 0; k < nb; k++) PEQ[sl * nb + k] = 0
++    }
++    PEQ[sl * nb + (j >>> 5)] |= 1 << (j & 31)
++  }
++  if (PV.length < nb) { PV = new Int32Array(nb * 2); MV = new Int32Array(nb * 2) }
++  for (let k = 0; k < nb; k++) { PV[k] = -1; MV[k] = 0 }
++  const last = nb - 1
++  const high = 1 << ((m - 1) & 31)
++  let score = m
++  for (let i = 0; i < xl; i++) {
++    const sl = SLOT[x.charCodeAt(s + i)]
++    const base = sl * nb
++    let hin = 1
++    for (let b = 0; b < nb; b++) {
++      let eq = sl === 0 ? 0 : PEQ[base + b]
++      const pv = PV[b]
++      const mv = MV[b]
++      const xv = eq | mv
++      if (hin < 0) eq |= 1
++      const xh = (((eq & pv) + pv) ^ pv) | eq
++      let ph = mv | ~(xh | pv)
++      let mh = pv & xh
++      let hout = 0
++      if (b === last) {
++        if (ph & high) hout = 1
++        else if (mh & high) hout = -1
++      } else {
++        if (ph & 0x80000000) hout = 1
++        else if (mh & 0x80000000) hout = -1
++      }
++      ph <<= 1
++      mh <<= 1
++      if (hin < 0) mh |= 1
++      else if (hin > 0) ph |= 1
++      PV[b] = mh | ~(xv | ph)
++      MV[b] = ph & xv
++      hin = hout
+     }
+-    const t = prev
+-    prev = cur
+-    cur = t
++    score += hin
+   }
+-  return prev[b.length]
++  for (let j = 0; j < m; j++) SLOT[y.charCodeAt(s + j)] = 0
++  return score
+ }
++const SLOT = new Uint16Array(65536)
++let PEQ = new Int32Array(4096)
++let PV = new Int32Array(64)
++let MV = new Int32Array(64)

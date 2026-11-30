@@ -1,0 +1,40 @@
+{
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "failIfUnavailable": true,
+    "filesystem": {
+      "denyWrite": [
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/levenshtein-peiraloop-1/repo",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/levenshtein-peiraloop-1/peira/e1501c48f64d/20261201-014615-945f/slot-a",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/levenshtein-peiraloop-1/peira/e1501c48f64d/20261201-014615-945f/slot-b",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/levenshtein-peiraloop-1/peira/e1501c48f64d/20261201-014615-945f/agent/.peiraloop/**",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/levenshtein-peiraloop-1/peira/e1501c48f64d/20261201-014615-945f/agent/bench/**",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/levenshtein-peiraloop-1/peira/e1501c48f64d/20261201-014615-945f/agent/test/**",
+        "/private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/levenshtein-peiraloop-1/peira/e1501c48f64d/20261201-014615-945f/agent/package.json"
+      ]
+    },
+    "network": {
+      "allowedDomains": []
+    }
+  },
+  "permissions": {
+    "defaultMode": "dontAsk",
+    "allow": [
+      "Bash",
+      "Read",
+      "Glob",
+      "Grep",
+      "Edit(./**)"
+    ],
+    "deny": [
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/levenshtein-peiraloop-1/repo/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/levenshtein-peiraloop-1/peira/e1501c48f64d/20261201-014615-945f/slot-a/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/levenshtein-peiraloop-1/peira/e1501c48f64d/20261201-014615-945f/slot-b/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/levenshtein-peiraloop-1/peira/e1501c48f64d/20261201-014615-945f/agent/.peiraloop/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/levenshtein-peiraloop-1/peira/e1501c48f64d/20261201-014615-945f/agent/bench/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/levenshtein-peiraloop-1/peira/e1501c48f64d/20261201-014615-945f/agent/test/**)",
+      "Edit(//private/var/folders/ly/dst5t1850md4tk0m8wp6mbnr0000gn/T/peira-bench/levenshtein-peiraloop-1/peira/e1501c48f64d/20261201-014615-945f/agent/package.json)"
+    ]
+  }
+}

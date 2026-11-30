@@ -1,0 +1,12 @@
+diff --git a/config.json b/config.json
+index a26a38f..359daa5 100644
+--- a/config.json
++++ b/config.json
+@@ -1,5 +1,5 @@
+ {
+-  "batchSize": 64,
+-  "flushMs": 20,
++  "batchSize": 16,
++  "flushMs": 1,
+   "workers": 2
+ }

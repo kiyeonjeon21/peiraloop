@@ -1,0 +1,29 @@
+{
+  "prompt": "You are running trial t1 of an optimization experiment on this repository.\nMake ONE focused change that tests ONE hypothesis for improving the metric below, then stop.\n\n## Objective\n- Metric: `p99_ms`, lower is better.\n- A change is kept only if an independent measurement shows it is at least 2.0% better than the current best, with statistical confidence.\n- Baseline value: 28.58. Current best: 28.58 (baseline).\n- This worktree is a copy of the current best. Your changes are measured separately, by peiraloop, after you finish.\n\n## Rules\n- You may change only paths matching: `config.json`.\n- Never change: `.peiraloop/**`, `sim/**`, `test/**`, `package.json`. A change there makes the trial invalid.\n- Do not commit, create branches or run git commands that write. Leave your edits in the working tree.\n- The change must improve the real behaviour. Do not special-case benchmark inputs, detect the benchmark, cache results across runs, or weaken correctness.\n- These must keep passing: `node --test 'test/*.test.js'`.\n- Constraints (median of runs): `workers <= 2`, `dropped == 0`.\n- You may run `node sim/bench.js` to sanity-check, but only peiraloop's measurement counts.\n- Network access is blocked unless the experiment allows it. Do not try to install packages.\n- Read the history first and do not repeat an approach that was already rejected unless you have a specific reason it will now behave differently. Say that reason in the rationale.\n- If you have no worthwhile idea left, return status \"no_idea\" without changing files. If the objective cannot be improved within these rules, return \"impossible\".\n\n## History (0 trials so far)\n- none yet\n\nWhen you are done, answer with the structured result: status, hypothesis, rationale and optional notes.",
+  "result": {
+    "durationMs": 17538,
+    "costKind": "estimated",
+    "costUsd": 0.0788511,
+    "costKnown": true,
+    "tokens": {
+      "input": 16,
+      "output": 1386,
+      "cacheRead": 122311,
+      "cacheWrite": 13182
+    },
+    "turns": 9,
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "subtype": "success",
+    "permissionDenials": 0,
+    "sessionId": "ace12661-3af9-4e8c-bf8b-b362f25c83e8",
+    "ok": true,
+    "proposal": {
+      "status": "changed",
+      "hypothesis": "Cut flushMs from 20 to 1 (and batchSize from 64 to 32) in config.json, so requests stop waiting for the flush timer and p99 drops.",
+      "rationale": "I read sim/simulate.js. At 3000 req/s, batches almost never fill to 64, so the flush timer dominates latency. A batch takes about 1.5 ms plus 0.08 ms per request, which is cheap. I ran node sim/bench.js over a grid of settings. p99 was 28.58 ms at flushMs 20, 9.6 at 5, 5.5 at 2, 4.5 at 1, 4.9 at 0.5 and 4.8 at 1.5. With flushMs this low, batchSize of 16, 32 and 64 gave nearly the same p99. I chose 32 as a middle value. The final config gives p99 4.50 ms, 0 dropped and 2 workers, and the one test in test/ passes.",
+      "notes": "flushMs 1 is the minimum of a shallow curve. 0.5 and 1.5 are both slightly worse. I did not try the other flushMs values between 0.5 and 1.5 or batch sizes below 16. Gains from here are probably small."
+    }
+  }
+}
