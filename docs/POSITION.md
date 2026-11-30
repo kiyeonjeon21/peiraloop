@@ -40,6 +40,10 @@ The differences are about the integrity of each verdict and what each verdict co
    No planner, reviewer or judge: the evaluator is the judge.
    Cost is recorded per trial, labelled measured or estimated, and reported as verified improvement per dollar.
 
+In the [comparative benchmark](BENCHMARKS.md#2-comparative-benchmark-2026-12-01), the evidence supports points 2, 4 and 6: no false improvements in 15 runs, against 4 for a simple loop, and early stops where there was nothing to find.
+It does not show bigger improvements than a simple loop, and a single agent session was much cheaper on easy tasks.
+So the value is in trusting the results, not in their size.
+
 None of these is novel as an idea.
 They are standard practice in benchmarking and experimentation, rarely applied to agent loops.
 

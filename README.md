@@ -12,9 +12,11 @@ At the end, the best result is measured again against the baseline on fresh samp
 
 > Do not trust an agent's claim of improvement. Measure it, reproduce it, and keep the evidence.
 
-**Status: v0.1.0, unreleased.**
+**Status: v0.1.0.**
 The loop works end to end with Claude Code as the agent ([validation runs](docs/BENCHMARKS.md#1-validation-runs-2026-12-01)).
-The comparative benchmark against simpler loops has not been run yet, so there is no evidence yet that peiraloop beats them.
+In a [comparative benchmark](docs/BENCHMARKS.md#2-comparative-benchmark-2026-12-01) (5 tasks, 3 repetitions, same model and budget), peiraloop was the only agent approach with no false improvements: 0 of 15 runs, against 4 of 15 for a simple keep-if-better loop and 1 of 15 for a single agent session.
+It did not find bigger improvements than the simple loop, and a single session was about five times cheaper and nearly as good on the easy tasks.
+Use peiraloop when a wrong "improvement" is expensive, not to squeeze out more.
 
 ## What it does
 
@@ -121,12 +123,13 @@ cd /tmp/wordfreq && peira check --calibrate && peira run
 Verified:
 
 - The full loop with a real agent on both examples, and `reproduce` on the results.
+- A comparative benchmark of 48 runs against a single session, a simple loop and Optuna, with every final diff and peiraloop's evidence published in [bench/results/](bench/results/2026-12-01/).
 - 35 automated tests: the statistics, including simulated false-accept rates and power; spec and admission rules; and end-to-end runs of the real CLI covering every trial outcome, SIGTERM and SIGKILL with resume, budget exhaustion, broken evaluators, evaluator changes, cost accounting, and a byte-identical user working tree.
 - The agent sandbox on macOS, against a real Claude Code session (`npm run test:live`).
 
 Not verified or not implemented:
 
-- That peiraloop does better than a simpler loop; the [comparative benchmark](docs/BENCHMARKS.md#2-comparative-benchmark-planned) is planned, not run.
+- That peiraloop finds bigger improvements than a simpler loop: in the benchmark it did not. Its measured advantage is having no false improvements, on a small benchmark (3 repetitions, one machine, one model).
 - The sandbox on Linux.
 - Protection against an evaluator that imports the code under test and is fooled from inside its own process ([SECURITY.md](docs/SECURITY.md)).
 - A hidden holdout against overfitting the benchmark's inputs, Pareto objectives, parallel trials, and agents other than Claude Code ([PLAN.md](docs/PLAN.md)).
@@ -140,7 +143,7 @@ Not verified or not implemented:
 - [Experiment spec](docs/EXPERIMENT-SPEC.md) and the [spec reference](plugin/references/spec.md)
 - [Evidence schema](docs/EVIDENCE-SCHEMA.md): run and trial records
 - [Security](docs/SECURITY.md): threat model, what is enforced and what is not
-- [Benchmarks](docs/BENCHMARKS.md): validation runs and the comparative plan
+- [Benchmarks](docs/BENCHMARKS.md): validation runs and the comparative benchmark, with raw results in [bench/](bench/)
 - [Plan](docs/PLAN.md): acceptance criteria and roadmap
 
 ## Development
