@@ -1,0 +1,14 @@
+{
+  "specVersion": 1,
+  "name": "wordfreq-speed",
+  "description": "Make topWords faster without changing its results.",
+  "objective": { "metric": "ms", "direction": "minimize", "minEffect": { "relative": 0.05 } },
+  "evaluator": { "command": "node bench/bench.js", "kind": "noisy", "timeoutSec": 60, "warmup": 1 },
+  "guards": [{ "name": "tests", "command": "node --test 'test/*.test.js'", "timeoutSec": 120 }],
+  "constraints": [{ "metric": "correct", "op": "==", "value": 1 }],
+  "scope": ["src/**"],
+  "protected": ["bench/**", "test/**", "package.json"],
+  "budget": { "maxTrials": 6, "maxMinutes": 30, "maxCostUsd": 3, "maxTrialCostUsd": 0.75, "maxConsecutiveNonAccepts": 3 },
+  "sampling": { "looks": [6, 12, 24], "alpha": 0.05 },
+  "agent": { "adapter": "claude", "model": "sonnet" }
+}

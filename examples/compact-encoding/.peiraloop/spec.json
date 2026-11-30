@@ -1,0 +1,13 @@
+{
+  "specVersion": 1,
+  "name": "compact-encoding",
+  "description": "Make the encoded size of the sensor readings smaller while keeping an exact round trip.",
+  "objective": { "metric": "bytes", "direction": "minimize", "minEffect": { "relative": 0.02 } },
+  "evaluator": { "command": "node bench/bench.js", "kind": "deterministic", "timeoutSec": 60 },
+  "guards": [{ "name": "tests", "command": "node --test 'test/*.test.js'", "timeoutSec": 120 }],
+  "constraints": [{ "metric": "correct", "op": "==", "value": 1 }],
+  "scope": ["src/**"],
+  "protected": ["bench/**", "test/**", "package.json"],
+  "budget": { "maxTrials": 6, "maxMinutes": 30, "maxCostUsd": 3, "maxTrialCostUsd": 0.75, "maxConsecutiveNonAccepts": 3 },
+  "agent": { "adapter": "claude", "model": "sonnet" }
+}
