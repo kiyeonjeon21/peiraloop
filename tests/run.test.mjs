@@ -285,6 +285,12 @@ test('status, report and runs work on a finished run', () => {
   assert.match(peira(dir, ['runs']).stdout, /finished/)
 })
 
+test('version and help', () => {
+  const dir = tmp()
+  assert.equal(peira(dir, ['--version']).stdout.trim(), JSON.parse(readFileSync(join(FIXTURES, '..', '..', 'plugin', '.claude-plugin', 'plugin.json'), 'utf8')).version)
+  assert.match(peira(dir, ['help']).stdout, /Usage: peira/)
+})
+
 test('init writes a valid template once', () => {
   const dir = tmp()
   git(dir, 'init', '-q')

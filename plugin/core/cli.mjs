@@ -109,8 +109,8 @@ function preflight(cwd) {
 
 async function main() {
   const { cmd, pos, flags } = parseArgs(process.argv.slice(2))
-  if (!cmd || cmd === 'help' || flags.help) return print({}, null, HELP)
   if (cmd === 'version' || flags.version) return print({}, null, VERSION)
+  if (!cmd || cmd === 'help' || flags.help) return print({}, null, HELP)
   if (cmd === 'preflight') return print({}, null, preflight(flags.repo || process.cwd()))
   const root = repoRoot(flags.repo || process.cwd())
   if (!root) throw new Error('not inside a git repository')
