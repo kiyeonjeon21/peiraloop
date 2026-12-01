@@ -85,6 +85,7 @@ From a terminal:
 ```
 peira init                  # write a spec template
 peira check --calibrate     # validate it and measure the noise
+peira check --calibrate --include-uncommitted   # the same, before committing the spec and evaluator
 peira run                   # run until a budget or stop rule ends it
 peira run --resume          # continue after an interruption
 peira status

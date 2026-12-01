@@ -70,10 +70,11 @@ export const GIT_IDENTITY = [
   '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null',
 ]
 
-export function git(args, cwd, { allowFail = false, trim = true, input } = {}) {
+export function git(args, cwd, { allowFail = false, trim = true, input, env } = {}) {
   try {
     const out = execFileSync('git', args, {
       cwd, encoding: 'utf8', input, maxBuffer: 64 << 20, timeout: 120000,
+      env: env ? { ...process.env, ...env } : undefined,
       stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
     })
     return trim ? out.trim() : out

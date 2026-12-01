@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import {
-  makeToyRepo, toySpec, peira, peiraAsync, git, commitAll, onlyRun, runFiles, readJSONL, waitFor, FIXTURES, tmp,
+  makeToyRepo, toySpec, peira, peiraAsync, git, commitAll, writeFiles, onlyRun, runFiles, readJSONL, waitFor, FIXTURES, tmp,
 } from './helpers.mjs'
 
 const fileHash = (dir, p) => (existsSync(join(dir, p)) ? readFileSync(join(dir, p), 'utf8') : null)
@@ -121,6 +121,38 @@ test('stop rules: consecutive non-accepts and the time budget', () => {
   const rb = runFiles(b, onlyRun(b))
   assert.equal(rb.run.stopReason, 'time_budget')
   assert.equal(rb.trials.length, 0, 'no trial starts that cannot finish within the budget')
+})
+
+test('an uncommitted evaluator is named as the cause, and a snapshot check works without committing', () => {
+  const dir = makeToyRepo({ spec: toySpec({ evaluator: { command: 'node bench/new-bench.js' }, protected: ['bench/**', 'guard.js'] }) })
+  writeFiles(dir, { 'bench/new-bench.js': "console.log(JSON.stringify({ metrics: { score: 5, size: 1 } }))\n" })
+  const before = { status: git(dir, 'status', '--porcelain'), head: git(dir, 'rev-parse', 'HEAD'), index: readFileSync(join(dir, '.git', 'index')).toString('base64') }
+
+  const c = peira(dir, ['check'])
+  assert.equal(c.code, 1)
+  assert.match(c.stdout, /error: bench\/new-bench.js is not committed/)
+  assert.doesNotMatch(c.stdout, /node_modules/)
+  assert.match(c.stdout, /protected pattern "bench\/\*\*" matches no committed file; uncommitted files that match: bench\/new-bench.js/)
+
+  const r = peira(dir, ['run'])
+  assert.equal(r.code, 2)
+  assert.match(r.stderr, /bench\/new-bench.js is not committed/)
+
+  const s = peira(dir, ['check', '--calibrate', '--include-uncommitted', '--json'])
+  assert.equal(s.code, 0, s.stdout)
+  const out = s.json()
+  assert.equal(out.metrics.score, 5)
+  assert.deepEqual(out.snapshot.uncommittedFiles, ['bench/new-bench.js'])
+  assert.deepEqual({ status: git(dir, 'status', '--porcelain'), head: git(dir, 'rev-parse', 'HEAD'), index: readFileSync(join(dir, '.git', 'index')).toString('base64') }, before, 'nothing committed, staged or changed')
+})
+
+test('a missing ignored file keeps the prepare hint', () => {
+  const dir = makeToyRepo({ spec: toySpec({ evaluator: { command: 'node build/bench.js' } }), extra: { '.gitignore': 'build/\n' } })
+  writeFiles(dir, { 'build/bench.js': "console.log('{}')\n" })
+  const c = peira(dir, ['check'])
+  assert.equal(c.code, 1)
+  assert.doesNotMatch(c.stdout, /is not committed/)
+  assert.match(c.stdout, /evaluator.prepare/)
 })
 
 test('a broken evaluator fails check and calibration, and costs no trial', () => {

@@ -27,8 +27,8 @@ Steps:
    - `guards`: the test commands that must keep passing. `constraints`: limits on other metrics.
    - `scope`: the narrowest paths the agent needs. `protected`: the benchmark, its data, the tests, and dependency manifests.
    - `budget`: what the user said. Ask if they did not say. The dollar figure caps agent spend as estimated by Claude Code at list price.
-5. Ask the user to commit the spec and any new evaluator files. A run measures committed code only, and the evaluator files are pinned from the commit it starts from.
-6. Run `check --calibrate` and report the metric values, the noise and the smallest effect the run can detect. If the check fails, fix the spec or the evaluator and try again. If the smallest detectable effect is far above `minEffect`, say so plainly and suggest raising `minEffect`, more `sampling.looks`, or a less noisy benchmark.
-7. Summarize the spec in a few lines (objective, evaluator, guards, scope, protected, budget) and tell the user to start it with `/peiraloop:run`.
+5. Run `check --calibrate --include-uncommitted`. It checks a snapshot of the working tree, so the spec and the evaluator files you just wrote are included without committing anything. Report the metric values, the noise and the smallest effect the run can detect. If the check fails, fix the spec or the evaluator and try again. If the smallest detectable effect is far above `minEffect`, say so plainly and suggest raising `minEffect`, more `sampling.looks`, or a less noisy benchmark.
+6. Summarize the spec in a few lines (objective, evaluator, guards, scope, protected, budget).
+7. If the check listed uncommitted files, tell the user to commit them before `/peiraloop:run`: a run measures committed code only, and the evaluator files are pinned from the commit it starts from. Never commit them yourself.
 
 Do not start a run from this skill.

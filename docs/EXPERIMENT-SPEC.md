@@ -46,6 +46,7 @@ The user's request in the project vision maps like this:
    Fix seeds, pin input data, avoid the network, and do the expensive setup in `prepare`, not in the timed command.
 6. **Protect everything the evaluator reads**, including data files and the dependency lockfile.
 7. **Run `peira check --calibrate`** and read the smallest detectable effect.
+   Before the spec and evaluator are committed, add `--include-uncommitted` to check a snapshot of the working tree; nothing is committed, and `peira run` still needs them committed.
    If it is far above `minEffect`, reduce noise before spending money: longer runs, more repetitions inside one run, a quieter machine, or more `sampling.looks`.
 
 ## Noisy or deterministic

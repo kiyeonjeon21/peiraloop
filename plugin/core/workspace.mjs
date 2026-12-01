@@ -8,7 +8,7 @@
 // incumbent is re-measured next to every candidate instead of trusting an old number.
 // Every candidate becomes a commit under refs/peiraloop/<run>/, so nothing is lost.
 
-import { existsSync, mkdirSync, rmSync, realpathSync } from 'node:fs'
+import { existsSync, mkdirSync, rmSync, realpathSync, mkdtempSync, copyFileSync } from 'node:fs'
 import { join, dirname, relative, isAbsolute } from 'node:path'
 import { tmpdir } from 'node:os'
 import { git, GIT_IDENTITY, sha256, matchesAny } from './util.mjs'
@@ -31,6 +31,34 @@ export function treeOf(root, commit) {
 export function dirtyPaths(root) {
   const out = git(['status', '--porcelain', '--untracked-files=all'], root, { trim: false })
   return out.split('\n').filter(Boolean).map(l => l.slice(3)).filter(p => !p.startsWith('.peiraloop/'))
+}
+
+// Untracked files that git does not ignore: work the user has not committed yet.
+export function untrackedFiles(root) {
+  return git(['ls-files', '--others', '--exclude-standard', '-z'], root, { trim: false }).split('\0').filter(Boolean)
+}
+
+// A commit of the working tree as it is, including uncommitted and untracked (not ignored)
+// files, made through a temporary index. The branch, the real index and the files are not
+// touched; the commit is only reachable by its hash until git garbage-collects it.
+export function snapshotCommit(root) {
+  const head = headCommit(root)
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), 'peiraloop-index-'))
+  const index = join(dir, 'index')
+  try {
+    // Starting from the real index keeps its stat cache, so only changed files are re-hashed.
+    const real = git(['rev-parse', '--path-format=absolute', '--git-path', 'index'], root)
+    if (existsSync(real)) copyFileSync(real, index)
+    const env = { GIT_INDEX_FILE: index }
+    if (head && !existsSync(real)) git(['read-tree', head], root, { env })
+    git(['add', '-A'], root, { env })
+    const tree = git(['write-tree'], root, { env })
+    const commit = git([...GIT_IDENTITY, 'commit-tree', tree, ...(head ? ['-p', head] : []), '-m', 'peiraloop check snapshot'], root)
+    const files = head ? git(['diff', '--name-only', '-z', head, commit], root, { trim: false }).split('\0').filter(Boolean) : trackedFiles(root, commit)
+    return { commit, files }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 }
 
 export function trackedFiles(root, commit) {

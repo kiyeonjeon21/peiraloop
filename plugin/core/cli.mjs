@@ -23,8 +23,11 @@ Usage: peira <command> [options]
 
   init [--metric M] [--direction minimize|maximize] [--command CMD] [--force]
                        write .peiraloop/spec.json from a template
-  check [--calibrate]  validate the spec and run the evaluator on a fresh checkout of HEAD;
-                       --calibrate also measures HEAD against itself to estimate noise
+  check [--calibrate] [--include-uncommitted]
+                       validate the spec and run the evaluator on a fresh checkout of HEAD;
+                       --calibrate also measures it against itself to estimate noise;
+                       --include-uncommitted checks a snapshot of the working tree instead
+                       (nothing is committed; a run still needs the files committed)
   run [--new-evaluator] [--allow-underpowered]
                        start a run from HEAD (runs until a budget or stop rule ends it)
   run --resume [--run ID]
@@ -125,20 +128,22 @@ async function main() {
       return print(flags, { spec: p }, `wrote ${p}\nedit it, then run \`peira check --calibrate\``)
     }
     case 'check': {
-      const r = await check(root, { calibrate: Boolean(flags.calibrate), log })
+      const r = await check(root, { calibrate: Boolean(flags.calibrate), includeUncommitted: Boolean(flags['include-uncommitted']), log })
       const lines = []
       for (const e of r.errors) lines.push(`error: ${e}`)
       for (const w of r.warnings) lines.push(`warning: ${w}`)
-      if (r.metrics) lines.push(`metrics on HEAD: ${JSON.stringify(r.metrics)}`)
+      if (r.metrics) lines.push(`metrics on ${r.snapshot ? 'the snapshot' : 'HEAD'}: ${JSON.stringify(r.metrics)}`)
       if (r.guards?.length) lines.push(`guards: ${r.guards.map(g => `${g.name} ${g.ok ? 'ok' : 'FAILED'}`).join(', ')}`)
       if (r.calibration) {
         const c = r.calibration
         const pct = x => (c.mode === 'relative' ? `${(x * 100).toFixed(1)}%` : String(Number(x.toPrecision(4))))
-        lines.push(`calibration over ${c.blocks} block(s): HEAD vs itself ${pct(c.aaEffect)} (95% interval ${c.aaEffectCi.map(pct).join(' to ')})`)
+        lines.push(c.kind === 'deterministic'
+          ? `calibration: two checkouts gave identical values, so the evaluator is deterministic`
+          : `calibration over ${c.blocks} block(s): ${r.snapshot ? 'snapshot' : 'HEAD'} vs itself ${pct(c.aaEffect)} (95% interval ${c.aaEffectCi.map(pct).join(' to ')})`)
         if (c.detectableEffect !== undefined) lines.push(`smallest effect accepted with about 80% power: ${pct(c.detectableEffect)}`)
       }
       if (r.evaluatorId) lines.push(`evaluator id: ${r.evaluatorId} (${r.protectedFiles} protected file(s) pinned)`)
-      lines.push(r.ok ? 'check passed' : 'check FAILED')
+      lines.push(r.ok ? (r.snapshot?.uncommittedFiles.length ? 'check passed on the snapshot; commit the files above before `peira run`' : 'check passed') : 'check FAILED')
       print(flags, r, lines.join('\n'))
       process.exitCode = r.ok ? 0 : 1
       return
