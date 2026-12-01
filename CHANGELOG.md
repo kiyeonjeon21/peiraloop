@@ -4,6 +4,26 @@
 
 All notable changes to this project are listed here.
 
+## [0.1.1] - 2026-12-01
+
+### Features
+
+- Record ideas the agent tried and dropped as self_rejected
+
+### Bug fixes
+
+- Print the version for --version instead of the help text
+- Name uncommitted evaluator files in check, and check a snapshot before committing
+- Let the skills run the CLI by either name, so headless init can calibrate
+
+### Documentation
+
+- State the per-call spend cap as an estimate, and drop the stale install condition
+
+### Maintenance
+
+- Set version 0.1.1
+
 ## [0.1.0] - 2026-11-30
 
 ### Features
