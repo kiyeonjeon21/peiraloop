@@ -155,7 +155,7 @@ Local probes in this research confirmed:
    The plugin is a thin layer of skills over it.
 2. **One agent call per trial.**
    No planner, reviewer or judge; the evaluator is the judge.
-   Each call has a hard budget and a sandbox.
+   Each call has its own budget (Claude Code's `--max-budget-usd`, a list-price estimate that can be slightly exceeded) and a sandbox.
 3. **Measure in separate checkouts, interleaved, against the current best.**
    This is the part existing tools do not do, and it removes drift between trials.
 4. **Decide with a sequential, outlier-robust test.**

@@ -36,7 +36,8 @@ The differences are about the integrity of each verdict and what each verdict co
 5. **Evaluator protection outside the agent.**
    Admission checks, pinned evaluator files verified in every measured checkout, measurement checkouts the agent cannot write, and an OS sandbox on every agent call.
    Existing Claude Code plugins in this space say they are not a sandbox.
-6. **One agent call per trial, with a hard spend cap per call.**
+6. **One agent call per trial, with a spend cap per call.**
+   The cap is Claude Code's list-price estimate, and the call in progress can exceed it slightly.
    No planner, reviewer or judge: the evaluator is the judge.
    Cost is recorded per trial, labelled measured or estimated, and reported as verified improvement per dollar.
 

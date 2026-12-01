@@ -33,7 +33,7 @@ The core runs the same from a terminal, from a skill, or from CI.
 
 Areteloop and Kleosloop orchestrate with Claude Code's native workflow runtime.
 That runtime forbids reading the clock, the filesystem and the shell, has no spend cap, and runs every agent in the user's session.
-An experiment loop needs exactly those things: time budgets, measurement processes, git operations, and a hard cost cap per agent call.
+An experiment loop needs exactly those things: time budgets, measurement processes, git operations, and a spend cap on each agent call (see [Budgets and stop rules](#budgets-and-stop-rules) for how exact it is).
 A plain CLI gets them without agent calls used as plumbing, and is portable to other agent runtimes.
 
 ## A run
@@ -166,6 +166,10 @@ During measurement, time is checked between blocks, and a trial that runs out is
 
 Each agent call gets `--max-budget-usd` equal to the smaller of `maxTrialCostUsd` and the remaining budget, and a timeout.
 Its reported cost is added as soon as it returns, before anything else can fail.
+The cap is enforced by Claude Code from its own list-price estimate, and the call in progress can exceed it slightly, so a run's total can end a little above `maxCostUsd`.
+Trial counts are exact.
+Time is measured by peiraloop and checked before each trial and between measurement blocks, and it bounds each agent call's timeout (never below one minute), so a run can overrun by the step in progress: an evaluator run, the guards, `prepare`, or an agent call started near the end.
+The final confirmation runs on time reserved from the calibration's estimate, which can also be off.
 
 ## State and recovery
 
@@ -184,7 +188,7 @@ Time budgets count active sessions only.
 
 - **A fresh agent session per trial.**
   Each trial re-reads the code it needs.
-  That costs input tokens (mostly cache reads in practice), but it keeps every trial's context small and independent, and it is what makes a hard per-call budget possible.
+  That costs input tokens (mostly cache reads in practice), but it keeps every trial's context small and independent, and it is what makes a budget per call possible.
   The benchmarks measure whether it is worth it.
 - **One objective.**
   Multiple objectives are handled as one objective plus constraints.

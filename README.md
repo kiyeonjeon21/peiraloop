@@ -37,7 +37,7 @@ $ peira run
 
 That is the `wordfreq` example: 79.6 ms to 7.2 ms, confirmed, for $0.18 of agent spend (Claude Code's estimate) in 54 seconds.
 
-- **One agent call per trial**, with a hard spend cap, in Claude Code's OS sandbox: it can write only its own worktree, has no network, no web tools, no MCP servers and no subagents.
+- **One agent call per trial**, with a per-call spend cap (a list-price estimate that the call in progress can slightly exceed), in Claude Code's OS sandbox: it can write only its own worktree, has no network, no web tools, no MCP servers and no subagents.
 - **The evaluator is protected.** Candidates that touch protected paths or leave the allowed scope are rejected before measurement. Every measured checkout is verified against the evaluator files pinned at the start, and the agent cannot write to the checkouts that are measured.
 - **Noise-aware verdicts.** Interleaved blocks against the re-measured incumbent, a sequential test that stops early when the answer is clear, and outlier-robust statistics. Simulations keep the per-trial false-accept rate below the configured alpha ([details](docs/ARCHITECTURE.md#the-decision)).
 - **Calibration before spending.** The run measures the baseline against itself first, and refuses to start when the noise is too high to detect the minimum effect you asked for.
@@ -48,14 +48,14 @@ That is the `wordfreq` example: 79.6 ms to 7.2 ms, confirmed, for $0.18 of agent
 
 Requirements: Node 20 or newer, git, and Claude Code on macOS, Linux or WSL2 (the agent sandbox is not available on native Windows).
 
-As a Claude Code plugin, once the repository is published on GitHub:
+As a Claude Code plugin:
 
 ```
 /plugin marketplace add kiyeonjeon21/peiraloop
 /plugin install peiraloop@peiraloop
 ```
 
-Until then, from a local clone: `claude --plugin-dir ./peiraloop/plugin`.
+To work on the plugin itself, load it from a clone instead: `claude --plugin-dir ./peiraloop/plugin`.
 
 The plugin puts `peira` on the Bash tool's PATH inside Claude Code.
 To use it from a terminal, clone the repository and link the script:
