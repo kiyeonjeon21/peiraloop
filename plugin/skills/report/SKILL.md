@@ -2,7 +2,7 @@
 name: report
 description: "Explain the results of a peiraloop run from its evidence: the confirmed improvement against the baseline, every trial with its outcome and interval, cost and time; and help reproduce a result or create a branch at the best commit. Use when the user invokes /peiraloop:report or asks about the results of a peiraloop run. Never use it for a request that does not mention peiraloop."
 argument-hint: "[--run <id>]"
-allowed-tools: Bash(node ${CLAUDE_PLUGIN_ROOT}/core/cli.mjs *), Read
+allowed-tools: Bash(node ${CLAUDE_PLUGIN_ROOT}/core/cli.mjs *), Bash(peira *), Read
 ---
 
 !`node ${CLAUDE_PLUGIN_ROOT}/core/cli.mjs report $ARGUMENTS 2>&1 || true`

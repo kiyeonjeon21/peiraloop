@@ -2,7 +2,7 @@
 name: run
 description: "Start or resume a peiraloop experiment run: an agent proposes one change per trial in an isolated, sandboxed worktree, the protected evaluator measures it against the current best, and code accepts, rejects or marks it inconclusive until a budget or stop rule ends the run. Use when the user invokes /peiraloop:run, or asks in their own words to run or resume a peiraloop experiment. Never use it for a request that does not mention peiraloop. Arguments: --resume to continue an interrupted run; --new-evaluator only after the user confirmed the evaluator change; --allow-underpowered only after the user accepted a noisy evaluator."
 argument-hint: "[--resume] [--new-evaluator] [--allow-underpowered]"
-allowed-tools: Bash(node ${CLAUDE_PLUGIN_ROOT}/core/cli.mjs *), AskUserQuestion
+allowed-tools: Bash(node ${CLAUDE_PLUGIN_ROOT}/core/cli.mjs *), Bash(peira *), AskUserQuestion
 ---
 
 Run the experiment defined in `.peiraloop/spec.json`.
