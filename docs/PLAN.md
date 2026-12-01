@@ -17,7 +17,7 @@ Status as of 2026-12-01.
 
 | # | Criterion | Status |
 |---|---|---|
-| 1 | `init`, `check`, `run`, `status`, `report`, `reproduce`, `apply` work end to end on a noisy and a deterministic example | Met for the CLI, with a real agent. Of the skills, only `status` has been run in a live Claude Code session; `init`, `run` and `report` still need a live walkthrough |
+| 1 | `init`, `check`, `run`, `status`, `report`, `reproduce`, `apply` work end to end on a noisy and a deterministic example | Met for the CLI, with a real agent. Of the skills, `status` and `init` (headless, from a goal to a calibrated spec) have been run in a live Claude Code session; `run` and `report` still need a live walkthrough |
 | 2 | Simulated false-accept rate at or below alpha with no real effect; power reported | Met: 3.8% to 4.0% at alpha 0.05; power table in [ARCHITECTURE.md](ARCHITECTURE.md#the-decision) |
 | 3 | A candidate that edits a protected file, leaves scope or repeats a tree is never measured | Met, tested |
 | 4 | Killing the process mid-trial and resuming gives a consistent ledger and no leftover worktrees | Met for SIGTERM and SIGKILL, tested |
@@ -35,7 +35,7 @@ Status as of 2026-12-01.
    Test it with `bench/` before changing the default.
 2. **Run the live sandbox check on Linux** (`npm run test:live`); it has passed on macOS only.
 3. **A plugin icon** before any submission to the Claude plugin directory (the validator warns that none is set; the first icon submitted becomes permanent there).
-4. **Walk through the `init`, `run` and `report` skills** in a live session.
+4. **Walk through the `run` and `report` skills** in a live session.
 
 ## Later, if the benchmark supports it
 
