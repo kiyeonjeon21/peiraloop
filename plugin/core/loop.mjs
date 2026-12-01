@@ -20,7 +20,7 @@ import {
 } from './ledger.mjs'
 import { writeReport } from './report.mjs'
 
-export const OUTCOMES = ['accepted', 'rejected', 'inconclusive', 'invalid', 'duplicate', 'no_change', 'gave_up', 'agent_error', 'evaluator_error', 'budget_cut', 'interrupted']
+export const OUTCOMES = ['accepted', 'rejected', 'inconclusive', 'invalid', 'duplicate', 'self_rejected', 'no_change', 'gave_up', 'agent_error', 'evaluator_error', 'budget_cut', 'interrupted']
 const MIN_CALL_USD = 0.05
 
 // ---------------------------------------------------------------------------
@@ -369,6 +369,19 @@ async function trial(ctx) {
   }
 
   if (!res.ok) return done('agent_error', res.error)
+  if (p.status === 'abandoned') {
+    // The agent implemented an idea and its own runs said no. Keep the tried diff as a commit for
+    // the record and for duplicate detection, but do not measure it: the agent's numbers are
+    // recorded as unverified. The next trial starts from the best commit, so nothing is reverted.
+    const c = commitCandidate(agentDir, best.commit, `peiraloop ${runId} ${trialId} (abandoned): ${p.hypothesis}`.slice(0, 2000))
+    if (!c.empty) {
+      setRef(root, refName(runId, trialId), c.commit)
+      Object.assign(record, { commit: c.commit, tree: c.tree, changedFiles: c.files, diffStat: c.stat })
+    }
+    const sm = p.selfMeasured
+    record.selfMeasured = sm ? { ...sm, verified: false } : null
+    return done('self_rejected', `agent tried it and measured it as not better${sm ? ` (${sm.candidate} against ${sm.incumbent})` : ''}; agent's own measurement, unverified`)
+  }
   if (p.status === 'no_idea') return done('no_change', 'agent had no worthwhile idea')
   if (p.status === 'impossible') { ctx.stop = 'agent_gave_up'; return done('gave_up', p.rationale.slice(0, 300)) }
 

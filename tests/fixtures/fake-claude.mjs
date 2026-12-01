@@ -20,6 +20,6 @@ const result = {
   total_cost_usd: cost,
   modelUsage: { 'claude-fake': { inputTokens: 10, outputTokens: 200, cacheReadInputTokens: 1000, cacheCreationInputTokens: 50, costUSD: cost } },
   permission_denials: [],
-  structured_output: a.subtype ? undefined : { status: a.status || 'changed', hypothesis: `fake ${trial}`, rationale: 'fake' },
+  structured_output: a.subtype ? undefined : { status: a.status || 'changed', hypothesis: `fake ${trial}`, rationale: 'fake', selfMeasured: a.selfMeasured },
 }
 console.log(JSON.stringify(result))

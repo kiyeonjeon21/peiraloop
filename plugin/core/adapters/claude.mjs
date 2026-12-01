@@ -8,8 +8,8 @@
 //     subagents, no skills
 //   - --max-budget-usd caps the spend of the call (an estimate at list price; it can overshoot)
 
-import { writeJSON } from '../util.mjs'
-import { runProcess } from '../util.mjs'
+import { writeJSON, runProcess } from '../util.mjs'
+import { normalizeProposal } from '../brief.mjs'
 import { join } from 'node:path'
 
 export const TOOLS = 'Bash,Read,Edit,Write,Glob,Grep'
@@ -79,11 +79,11 @@ export async function propose({ spec, worktree, prompt, schema, budgetUsd, timeo
     permissionDenials: (res.permission_denials || []).length,
     sessionId: res.session_id,
   }
-  const so = res.structured_output
-  if (res.is_error || res.subtype !== 'success' || !so || typeof so.status !== 'string') {
+  const proposal = normalizeProposal(res.structured_output)
+  if (res.is_error || res.subtype !== 'success' || !proposal) {
     return { ...out, ok: false, error: `agent stopped: ${res.subtype || 'error'}${res.is_error ? ' (is_error)' : ''}`, log: String(res.result || '').slice(-4000) }
   }
-  return { ...out, ok: true, proposal: { status: so.status, hypothesis: String(so.hypothesis || ''), rationale: String(so.rationale || ''), notes: so.notes ? String(so.notes) : '' } }
+  return { ...out, ok: true, proposal }
 }
 
 export function settingsPathFor(runDir) {

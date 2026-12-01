@@ -4,6 +4,7 @@
 // coding agents. It is NOT sandboxed by peiraloop: it runs with the user's own permissions.
 
 import { runProcess, writeJSON } from '../util.mjs'
+import { normalizeProposal } from '../brief.mjs'
 import { join } from 'node:path'
 
 export async function propose({ spec, worktree, prompt, timeoutMs, runDir, trialId, context }) {
@@ -20,9 +21,10 @@ export async function propose({ spec, worktree, prompt, timeoutMs, runDir, trial
   const line = r.stdout.trim().split('\n').filter(Boolean).pop() || ''
   let so = null
   try { so = JSON.parse(line) } catch {}
-  if (!so || !['changed', 'no_idea', 'impossible'].includes(so.status)) {
+  const proposal = normalizeProposal(so)
+  if (!proposal) {
     return { ...base, ok: false, error: 'no proposal JSON on the last line of stdout', log: r.stdout.slice(-4000) }
   }
   if (typeof so.costUsd === 'number') Object.assign(base, { costUsd: so.costUsd, costKind: 'reported' })
-  return { ...base, ok: true, proposal: { status: so.status, hypothesis: String(so.hypothesis || ''), rationale: String(so.rationale || ''), notes: so.notes ? String(so.notes) : '' } }
+  return { ...base, ok: true, proposal }
 }

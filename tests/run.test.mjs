@@ -108,6 +108,32 @@ test('a noisy run: interleaved blocks accept a real gain and never accept a no-o
   assertClean(dir, runId)
 })
 
+test('an idea the agent tried and measured worse is recorded as self_rejected, not as no idea', () => {
+  const dir = makeToyRepo({ spec: toySpec({ budget: { maxTrials: 3 } }) })
+  const plan = {
+    // The agent leaves its abandoned change in place; peiraloop must discard it.
+    t1: { set: '120', status: 'abandoned', hypothesis: 'cache the parsed value', selfMeasured: { incumbent: 100, candidate: 120 } },
+    t2: { status: 'no_idea' },
+    t3: { set: '90' },
+  }
+  const r = peira(dir, ['run'], { plan })
+  assert.equal(r.code, 0, r.stderr)
+  const runId = onlyRun(dir)
+  const { trials, dir: rd } = runFiles(dir, runId)
+  assert.deepEqual(trials.map(t => t.outcome), ['self_rejected', 'no_change', 'accepted'])
+  const t1 = trials[0]
+  assert.match(t1.verdict.reason, /measured it as not better.*unverified/)
+  assert.deepEqual(t1.selfMeasured, { incumbent: 100, candidate: 120, verified: false })
+  assert.equal(t1.measurement, undefined, 'not measured by peiraloop')
+  assert.equal(git(dir, 'rev-parse', `refs/peiraloop/${runId}/t1`), t1.commit, 'the tried change is kept as a commit')
+  assert.equal(trials[1].verdict.reason, 'agent had no worthwhile idea')
+  assert.equal(trials[2].parent, 'baseline', 'the abandoned change did not leak into the next trial')
+  const brief = JSON.parse(readFileSync(join(rd, 'logs', 't2-brief.json'), 'utf8')).prompt
+  assert.match(brief, /t1 self_rejected/)
+  assert.match(brief, /"abandoned"/)
+  assert.match(peira(dir, ['report']).stdout, /self_rejected 1/)
+})
+
 test('stop rules: consecutive non-accepts and the time budget', () => {
   const a = makeToyRepo({ spec: toySpec({ budget: { maxConsecutiveNonAccepts: 2 } }) })
   assert.equal(peira(a, ['run']).code, 0)
@@ -305,6 +331,17 @@ test('claude adapter: sandboxed settings, measured cost, the cost budget and age
   assert.ok(c.settings.sandbox.filesystem.denyWrite.includes(dir), 'the user repository is write-denied')
   assert.ok(!c.cwd.startsWith(`${dir}/`), 'the agent runs outside the repository')
   assertClean(dir, onlyRun(dir))
+})
+
+test('claude adapter: an abandoned idea and its own numbers come through structured output', () => {
+  const dir = makeToyRepo({ spec: toySpec({ agent: { adapter: 'claude' }, budget: { maxTrials: 1 } }) })
+  const r = peira(dir, ['run'], {
+    env: { PEIRALOOP_CLAUDE_BIN: join(FIXTURES, 'fake-claude.mjs'), FAKE_CLAUDE_PLAN: JSON.stringify({ t1: { set: '130', status: 'abandoned', selfMeasured: { incumbent: 100, candidate: 130 } } }) },
+  })
+  assert.equal(r.code, 0, r.stderr)
+  const [t1] = runFiles(dir, onlyRun(dir)).trials
+  assert.equal(t1.outcome, 'self_rejected')
+  assert.deepEqual(t1.selfMeasured, { incumbent: 100, candidate: 130, verified: false })
 })
 
 test('status, report and runs work on a finished run', () => {

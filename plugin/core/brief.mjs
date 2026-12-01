@@ -8,10 +8,16 @@ export const PROPOSAL_SCHEMA = {
   type: 'object',
   additionalProperties: false,
   properties: {
-    status: { type: 'string', enum: ['changed', 'no_idea', 'impossible'], description: 'changed: you made one change to test. no_idea: no worthwhile idea left. impossible: the objective cannot be improved within the scope and constraints.' },
+    status: { type: 'string', enum: ['changed', 'abandoned', 'no_idea', 'impossible'], description: 'changed: you made one change for peiraloop to measure. abandoned: you tried a change and your own measurement showed it is not better. no_idea: no worthwhile idea left. impossible: the objective cannot be improved within the scope and constraints.' },
     hypothesis: { type: 'string', description: 'One sentence: what you changed and why it should improve the metric.' },
     rationale: { type: 'string', description: 'The evidence behind the hypothesis: what you read or profiled. A few sentences.' },
     notes: { type: 'string', description: 'Optional. Anything a later trial should know, for example a dead end you found.' },
+    selfMeasured: {
+      type: 'object', additionalProperties: false,
+      description: 'Optional, with status abandoned: the metric values you measured yourself for the current best and for your change.',
+      properties: { incumbent: { type: 'number' }, candidate: { type: 'number' } },
+      required: ['incumbent', 'candidate'],
+    },
   },
   required: ['status', 'hypothesis', 'rationale'],
 }
@@ -30,6 +36,16 @@ export function historyLine(t, mode) {
   const eff = t.verdict?.summary ? ` ${fmtEffect(t.verdict.summary.effect, mode)} [${t.verdict.summary.effectCi.map(x => fmtEffect(x, mode)).join(', ')}]` : ''
   const reason = t.verdict?.reason && t.outcome !== 'accepted' ? ` (${t.verdict.reason.slice(0, 120)})` : ''
   return `- ${t.trialId} ${t.outcome}${eff}${reason}: ${(t.hypothesis || '').slice(0, 200)}`
+}
+
+export const STATUSES = PROPOSAL_SCHEMA.properties.status.enum
+
+// The proposal as peiraloop uses it, from whatever an adapter received.
+export function normalizeProposal(so) {
+  if (!so || !STATUSES.includes(so.status)) return null
+  const sm = so.selfMeasured
+  const selfMeasured = sm && Number.isFinite(sm.incumbent) && Number.isFinite(sm.candidate) ? { incumbent: sm.incumbent, candidate: sm.candidate } : null
+  return { status: so.status, hypothesis: String(so.hypothesis || ''), rationale: String(so.rationale || ''), notes: so.notes ? String(so.notes) : '', selfMeasured }
 }
 
 export function buildBrief({ spec, run, trials, trialId }) {
@@ -60,7 +76,8 @@ export function buildBrief({ spec, run, trials, trialId }) {
     `- You may run \`${spec.evaluator.command}\` to sanity-check, but only peiraloop's measurement counts.`,
     '- Network access is blocked unless the experiment allows it. Do not try to install packages.',
     '- Read the history first and do not repeat an approach that was already rejected unless you have a specific reason it will now behave differently. Say that reason in the rationale.',
-    '- If you have no worthwhile idea left, return status "no_idea" without changing files. If the objective cannot be improved within these rules, return "impossible".',
+    '- If you tried a change and your own measurement showed it is not better, return status "abandoned" with your numbers in selfMeasured. Do not undo it: peiraloop keeps it for the record and starts the next trial from the current best.',
+    '- If you have no worthwhile idea left, return status "no_idea". If the objective cannot be improved within these rules, return "impossible".',
   ].filter(l => l !== null)
 
   if (spec.agent.instructions) lines.push('', '## Notes from the experiment owner', spec.agent.instructions)

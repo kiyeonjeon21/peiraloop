@@ -76,6 +76,7 @@ One line of `trials.jsonl`:
   "hypothesis": "one sentence from the agent",
   "rationale": "the evidence behind it",
   "notes": "anything for later trials, or null",
+  "selfMeasured": null,  // only for self_rejected: { "incumbent": 44, "candidate": 52, "verified": false }
 
   "agent": {
     "adapter": "claude", "ok": true, "error": null, "durationMs": 13903,
@@ -129,6 +130,7 @@ A deterministic trial has one block with an extra `bRepeat` run and no `looks`.
 | `inconclusive` | yes | neither accepted nor rejected at the last look |
 | `invalid` | no | empty, touched a protected path, changed paths outside scope, or a measured checkout's evaluator files did not match |
 | `duplicate` | no | the same tree as an earlier candidate or the baseline |
+| `self_rejected` | no | the agent implemented an idea, measured it itself, and abandoned it; its numbers are in `selfMeasured` and are not verified. The tried diff is kept as `refs/peiraloop/<run>/tN` |
 | `no_change` | no | the agent had no worthwhile idea |
 | `gave_up` | no | the agent judged the objective impossible within the rules; the run stops |
 | `agent_error` | no | the agent call failed, timed out or ran out of budget before answering |

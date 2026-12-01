@@ -1,7 +1,7 @@
 // A scripted proposer for tests. PROPOSER_PLAN maps trial ids to an action:
 //   { "set": "90" }                    write src/value.txt
 //   { "write": { "path": "...", "content": "..." } }
-//   { "status": "no_idea" | "impossible" }
+//   { "status": "no_idea" | "impossible" | "abandoned", "selfMeasured": {...} }
 //   { "sleepMs": 5000, ...another action }
 //   { "fail": true }                   exit 1
 //   { "requireFile": "path", ... }     exit 1 unless the file exists in the worktree
@@ -16,4 +16,4 @@ if (a.fail) { console.error('proposer failed'); process.exit(1) }
 if (a.set !== undefined) writeFileSync('src/value.txt', `${a.set}\n`)
 if (a.write) { mkdirSync(dirname(a.write.path), { recursive: true }); writeFileSync(a.write.path, a.write.content) }
 const status = a.status || 'changed'
-console.log(JSON.stringify({ status, hypothesis: a.hypothesis || `${trial}: ${JSON.stringify(a)}`, rationale: 'scripted', notes: a.notes }))
+console.log(JSON.stringify({ status, hypothesis: a.hypothesis || `${trial}: ${JSON.stringify(a)}`, rationale: 'scripted', notes: a.notes, selfMeasured: a.selfMeasured }))

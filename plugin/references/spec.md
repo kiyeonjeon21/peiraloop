@@ -119,7 +119,7 @@ At least 6 blocks are needed to accept at the default alpha with three looks.
 - `maxTurns` (default 60), `timeoutMin` (default 30): limits per trial.
 - `allowedDomains` (default none): hosts that shell commands in the agent's sandbox may reach. Empty means no network.
 - `instructions`: context for the agent, such as where the hot path is or what not to try.
-- `command`: the proposer for the `command` adapter. It runs in the agent worktree with `PEIRALOOP_TRIAL` and `PEIRALOOP_BRIEF` (a JSON file with the prompt and history) set, edits files, and prints `{"status": "changed" | "no_idea" | "impossible", "hypothesis": "...", "rationale": "..."}` as its last line. It is not sandboxed by peiraloop.
+- `command`: the proposer for the `command` adapter. It runs in the agent worktree with `PEIRALOOP_TRIAL` and `PEIRALOOP_BRIEF` (a JSON file with the prompt and history) set, edits files, and prints `{"status": "changed" | "abandoned" | "no_idea" | "impossible", "hypothesis": "...", "rationale": "..."}` as its last line. With `abandoned` (an idea it tried and measured as not better itself) it may add `"selfMeasured": {"incumbent": n, "candidate": n}`. It is not sandboxed by peiraloop.
 
 ## What changes the evaluator identity
 
